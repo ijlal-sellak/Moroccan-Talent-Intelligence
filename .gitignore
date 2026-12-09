@@ -1,0 +1,37 @@
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+credentials.json
+*.key
+*.pem
+
+# Raw and processed datasets
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Database files
+*.duckdb
+*.duckdb.wal
+*.mdf
+*.ldf
+*.bak
+
+# ETL temporary files
+*.log
+*.tmp
+.metadata/
+
+# Python
+__pycache__/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
