@@ -1,0 +1,71 @@
+{
+  "utc": "2026-12-16T10:32:44.928187+00:00",
+  "python": "3.11.9",
+  "packages": {
+    "pandas": "2.3.3",
+    "openpyxl": "3.1.5",
+    "matplotlib": "3.11.2",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0",
+    "ipykernel": "7.4.0"
+  },
+  "tests_exit_code": 0,
+  "notebook_code_cells_executed": 5,
+  "workbooks": {
+    "docs\\reports\\data_quality_report.xlsx": {
+      "inventory": {
+        "rows_including_header": 7,
+        "columns": 3
+      },
+      "columns": {
+        "rows_including_header": 1,
+        "columns": 1
+      },
+      "checks": {
+        "rows_including_header": 19,
+        "columns": 4
+      },
+      "metrics": {
+        "rows_including_header": 1,
+        "columns": 1
+      },
+      "execution": {
+        "rows_including_header": 2,
+        "columns": 4
+      }
+    },
+    "docs\\data_dictionary\\data_mapping.xlsx": {
+      "status": {
+        "rows_including_header": 4,
+        "columns": 2
+      },
+      "validated_mapping": {
+        "rows_including_header": 1,
+        "columns": 12
+      },
+      "source_columns_observed": {
+        "rows_including_header": 1,
+        "columns": 3
+      },
+      "logical_proposal": {
+        "rows_including_header": 27,
+        "columns": 6
+      },
+      "expected_relationships": {
+        "rows_including_header": 12,
+        "columns": 5
+      },
+      "SQL_inventory": {
+        "rows_including_header": 1,
+        "columns": 2
+      },
+      "expected_grains": {
+        "rows_including_header": 7,
+        "columns": 3
+      }
+    }
+  },
+  "real_csv_validation": "UNAVAILABLE_IF_INVENTORY_MISSING",
+  "sql_validation": "NOT_RUN_NO_DDL",
+  "knime_execution": "NOT_RUN_NO_EXECUTABLE"
+}

@@ -1,0 +1,15 @@
+test_business_key_conflicts_and_orphans (test_member3_quality.QualityTests.test_business_key_conflicts_and_orphans) ... ok
+test_country_tokens_identifiers_and_join_guard (test_member3_quality.QualityTests.test_country_tokens_identifiers_and_join_guard) ... ok
+test_exact_duplicate_retains_one_conflict_retains_none (test_member3_quality.QualityTests.test_exact_duplicate_retains_one_conflict_retains_none) ... ok
+test_excel_text_is_not_formula (test_member3_quality.QualityTests.test_excel_text_is_not_formula) ... ok
+test_inconsistent_game (test_member3_quality.QualityTests.test_inconsistent_game) ... ok
+test_invalid_numeric_date_and_schema (test_member3_quality.QualityTests.test_invalid_numeric_date_and_schema) ... ok
+test_missing_sources_are_not_passes (test_member3_quality.QualityTests.test_missing_sources_are_not_passes) ... ok
+test_missing_sources_end_to_end_report (test_member3_quality.QualityTests.test_missing_sources_end_to_end_report) ... ok
+test_partial_schema_and_missing_parent_fail_closed (test_member3_quality.QualityTests.test_partial_schema_and_missing_parent_fail_closed) ... ok
+test_valid_history_scope_calendar_and_replay (test_member3_quality.QualityTests.test_valid_history_scope_calendar_and_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.576s
+
+OK

@@ -1,0 +1,12 @@
+{
+  "raw_dir": "data/raw",
+  "output_dir": "data/processed/member3",
+  "sql_server": "${MTI_SQL_SERVER}",
+  "sql_port": 1433,
+  "sql_database": "${MTI_SQL_DATABASE}",
+  "sql_schema": "dbo",
+  "encrypt": true,
+  "trust_server_certificate": false,
+  "authentication": "runtime_credentials",
+  "allow_database_write": false
+}
