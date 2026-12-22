@@ -1,5 +1,29 @@
 # 06_Validation
 
+## Workflow livré
+
+Fichier : [`06_Validation.knwf`](../06_Validation.knwf), 100 nœuds, exécuté.
+
+| Contrôle | Résultat |
+|---|---|
+| Unicité des clés (5 dimensions, 2 faits) | 0 doublon |
+| Clés manquantes (7 tables) | 0 |
+| Relations faits → dimensions (5 + 2) | 0 ligne non appariée |
+| Mesures manquantes ou négatives, minutes > 120 | 0 anomalie |
+| Brut = accepté + rejeté (6 sources) | égalité pour les six |
+
+Information, sans rejet : dans les matchs acceptés, 12 523 clubs à domicile et 10 935 clubs à l'extérieur sont absents de `clean_clubs`.
+
+Sorties : `kpi_performance_joueur_saison` (1 039 lignes), `kpi_valorisation_joueur` (357 joueurs), et deux tables d'anomalies, vides.
+
+Lecture : les contrôles se lisent dans les tables de sortie des nœuds (0 ligne attendue). L'égalité des volumes se compare à partir des `Extract Table Dimension` ; aucun nœud n'affiche PASS ou FAIL.
+
+La comparaison avec les CSV a été faite hors KNIME, dans pandas : nombre de lignes des faits et des KPI, et un échantillon de valeurs KPI. Non réalisé : comparaison complète clé par clé avec le moteur `member3_quality.py`, rapport Excel.
+
+## Spécification initiale (16 décembre 2026)
+
+Conservée comme référence : le workflow livré s'en écarte là où la section précédente l'indique. Les identifiants de nœuds ci-dessous ne sont pas ceux du fichier `.knwf`.
+
 Entrées : inventaire, contrôles/rejets, dimensions, deux faits et références Python du même snapshot. Sorties : rapport ETL, écarts de comparaison, décision de disponibilité pour revue. Aucun chargement n'est déclenché.
 
 | ID / nœud exact | Configuration | Connexions |

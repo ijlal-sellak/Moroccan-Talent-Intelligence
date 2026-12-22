@@ -1,5 +1,21 @@
 # 05_FactValorisation
 
+## Workflow livré
+
+Fichier : [`05_FactValorisation.knwf`](../05_FactValorisation.knwf), 10 nœuds, exécuté.
+
+`clean_player_valuations` → joueur (`dim_joueur`) → profils liés au Maroc → `fact_valorisation`.
+
+- **Sortie : 5 720 lignes**, une par joueur et date, égales au recalcul pandas depuis les CSV.
+- Colonnes : `player_id`, `date_sk`, `valeur_marchande_eur`.
+- Aucun club, championnat ni filtre européen, conformément à la règle métier 12.
+
+L'unicité joueur/date est contrôlée dans 02 puis dans 06. Les statistiques de valeur sont produites dans 06. Non réalisé : export CSV, recherche des clés SQL.
+
+## Spécification initiale (16 décembre 2026)
+
+Conservée comme référence : le workflow livré s'en écarte là où la section précédente l'indique. Les identifiants de nœuds ci-dessous ne sont pas ceux du fichier `.knwf`.
+
 Entrées : clean_player_valuations, DimJoueur, DimDate. Sortie : une estimation EUR par joueur/jour, liée uniquement aux deux dimensions. Périmètre des profils liés au Maroc, toutes dates ; aucun club ni championnat attribué par supposition.
 
 | ID / nœud exact | Configuration | Connexions |

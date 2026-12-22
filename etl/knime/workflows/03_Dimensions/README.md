@@ -1,5 +1,26 @@
 # 03_Dimensions
 
+## Workflow livré
+
+Fichier : [`03_Dimensions.knwf`](../03_Dimensions.knwf), 35 nœuds, exécuté.
+
+| Table | Lignes | Clé métier |
+|---|---:|---|
+| `dim_joueur` | 50 149 | `player_id` |
+| `dim_club` | 796 | `club_id` |
+| `dim_competition` | 65 | `competition_id` |
+| `dim_date` | 9 665 | `date_sk` (entier yyyyMMdd, clé de comparaison locale) |
+| `dim_saison` | 18 | `saison` |
+
+- `dim_joueur.statut_reperage` distingue citoyenneté marocaine, naissance au Maroc (à vérifier), les deux, ou « Non identifié ».
+- `dim_club.est_europeen` vient de la confédération du championnat domestique : `europa` donne 1 ; `afrika`, `asien`, `amerika`, etc. donnent 0 ; vide si inconnue. **Écart avec la règle métier 9** : voir [Point à trancher](../README.md#point-à-trancher--turquie-et-russie).
+- Les bornes de `dim_date` (2000-01-20 et 2026-07-06) sont saisies dans `Date&Time Range Creator`. Les `GroupBy` de contrôle affichent les dates min/max ; si les CSV changent, comparer et corriger les bornes.
+- Aucune clé technique SQL n'est générée.
+
+## Spécification initiale (16 décembre 2026)
+
+Conservée comme référence : le workflow livré s'en écarte là où la section précédente l'indique. Les identifiants de nœuds ci-dessous ne sont pas ceux du fichier `.knwf`.
+
 Entrées : clean_players, clean_clubs, clean_competitions, clean_games, clean_player_valuations. Sorties de référence : cinq dimensions par clés métier. Le renommage physique reste bloqué jusqu'au DDL.
 
 | ID / nœud exact | Configuration | Connexions |

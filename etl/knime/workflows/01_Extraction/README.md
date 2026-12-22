@@ -1,5 +1,17 @@
 # 01_Extraction
 
+## Workflow livré
+
+Fichier : [`01_Extraction.knwf`](../01_Extraction.knwf), 24 nœuds, exécuté.
+
+Six branches `CSV Reader` → `Counter Generation` → `Column Renamer` → `Table Writer`, une par CSV. Sorties : `raw_players`, `raw_clubs`, `raw_competions` (orthographe réelle du fichier, reprise dans 02 et 06), `raw_games`, `raw_appearances`, `raw_player_valuations`.
+
+Non réalisé par rapport à la spécification : variables de chemin et `run_id`, inventaire des fichiers, contrôle automatique des colonnes attendues, calcul SHA-256.
+
+## Spécification initiale (16 décembre 2026)
+
+Conservée comme référence : le workflow livré s'en écarte là où la section précédente l'indique. Les identifiants de nœuds ci-dessous ne sont pas ceux du fichier `.knwf`.
+
 Entrées : dossier local configuré, les six noms de `KEYS` et les colonnes de `REQUIRED` dans `member3_quality.py`. Sorties : six tables brutes, inventaire des fichiers, écarts de schéma. Les colonnes attendues doivent être confirmées par le snapshot réel.
 
 | ID / nœud exact | Configuration | Connexions |

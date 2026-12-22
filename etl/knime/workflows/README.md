@@ -1,8 +1,44 @@
-# Construction manuelle des six workflows
+# Les six workflows KNIME
 
-Aucun exécutable KNIME n'a été localisé dans PATH, Program Files ou les emplacements utilisateur inspectés. Aucun workflow natif n'a été généré ou exécuté. Les guides ci-dessous sont des spécifications de construction, pas des fichiers `.knwf`. Les paramètres physiques de mapping attendent le DDL et les CSV.
+Les six workflows sont construits et ont été exécutés le 22 décembre 2026 dans KNIME Analytics Platform 5.12.0, sur les six CSV réels. Les fichiers `.knwf` sont exportés réinitialisés, donc sans données. Leur réimportation dans KNIME n'a pas été testée. Aucun chargement SQL Server n'est inclus : le DDL du membre 1 n'est pas encore dans le dépôt.
 
-Construire dans l'ordre : [01](01_Extraction/README.md), [02](02_Data_Quality/README.md), [03](03_Dimensions/README.md), [04](04_FactPerformance/README.md), [05](05_FactValorisation/README.md), [06](06_Validation/README.md). Installer KNIME Analytics Platform, son extension Database et le pilote JDBC Microsoft si nécessaire. Noter la version exacte dans le rapport d'exécution ; l'interface des nœuds peut varier selon cette version.
+| Workflow | Nœuds | Résultat principal | Détails |
+|---|---:|---|---|
+| [`01_Extraction.knwf`](01_Extraction.knwf) | 24 | six tables brutes | [guide](01_Extraction/README.md) |
+| [`02_Data_Quality.knwf`](02_Data_Quality.knwf) | 87 | tables `clean_*`, `rejects_*`, `rejects_fk_*` | [guide](02_Data_Quality/README.md) |
+| [`03_Dimensions.knwf`](03_Dimensions.knwf) | 35 | cinq dimensions | [guide](03_Dimensions/README.md) |
+| [`04_FactPerformance.knwf`](04_FactPerformance.knwf) | 18 | `fact_performance`, 22 263 lignes | [guide](04_FactPerformance/README.md) |
+| [`05_FactValorisation.knwf`](05_FactValorisation.knwf) | 10 | `fact_valorisation`, 5 720 lignes | [guide](05_FactValorisation/README.md) |
+| [`06_Validation.knwf`](06_Validation.knwf) | 100 | contrôles sans anomalie, deux tables KPI | [guide](06_Validation/README.md) |
+
+## Exécuter les workflows
+
+1. Placer les six CSV dans `data/raw/`.
+2. Dans KNIME, importer chaque `.knwf` avec la commande d'importation de workflow.
+3. Sur un autre ordinateur, adapter les chemins de **tous** les nœuds `CSV Reader`, `Table Reader` et `Table Writer` : ils sont absolus, sous `C:\Users\sdour\Moroccan-Talent-Intelligence\data\`.
+4. Créer le dossier `data/processed/member3/knime/` s'il n'existe pas.
+5. Exécuter les workflows de 01 à 06, dans l'ordre. Chacun lit les tables écrites par les précédents.
+
+Les fichiers `.table` ne sont pas dans Git.
+
+## Point à trancher : Turquie et Russie
+
+La règle 9 de [`etl_business_rules.md`](../../../docs/data_dictionary/etl_business_rules.md) classe les pays transcontinentaux en `REVIEW` et ne retient que `EUROPE`. Le workflow 03 utilise la confédération, donc il considère les championnats turc et russe comme européens.
+
+| Périmètre | Lignes de `fact_performance` |
+|---|---:|
+| Workflow livré | 22 263 |
+| dont clubs de Turquie | 2 113 |
+| dont clubs de Russie | 354 |
+| Règle 9 appliquée strictement | 19 796 |
+
+L'équipe doit choisir une définition, puis aligner la règle ou le workflow 03. Si le workflow change, relancer 03, 04 et 06. `fact_valorisation` n'est pas concernée.
+
+## Spécification initiale (16 décembre 2026)
+
+Le reste de cette page et la seconde partie de chaque guide décrivent la construction prévue avant l'arrivée des CSV. Ces éléments ne sont pas tous dans les workflows livrés : en particulier, ni variables de chemin, ni `run_id`, ni connexion SQL Server.
+
+Ordre des guides : [01](01_Extraction/README.md), [02](02_Data_Quality/README.md), [03](03_Dimensions/README.md), [04](04_FactPerformance/README.md), [05](05_FactValorisation/README.md), [06](06_Validation/README.md). Installer KNIME Analytics Platform, son extension Database et le pilote JDBC Microsoft si nécessaire. Noter la version exacte dans le rapport d'exécution ; l'interface des nœuds peut varier selon cette version.
 
 ## Paramètres communs
 

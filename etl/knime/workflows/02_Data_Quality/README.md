@@ -1,5 +1,30 @@
 # 02_Data_Quality
 
+## Workflow livré
+
+Fichier : [`02_Data_Quality.knwf`](../02_Data_Quality.knwf), 87 nœuds, exécuté.
+
+Pour chaque source : suppression des espaces de bordure, doublons, unicité des clés, dates, puis `rejection_reason`. `VALID` part vers `clean_<table>`, le reste vers `rejects_<table>`. Les références sont ensuite contrôlées par `Reference Row Splitter` ; les orphelins reçoivent `ORPHAN_REFERENCE` dans `rejects_fk_appearances`, et les autres rejets de référence vont dans `rejects_fk_games` et `rejects_fk_player_valuations`.
+
+| Source | Lignes brutes | Acceptées | Rejetées |
+|---|---:|---:|---:|
+| players | 50 149 | 50 149 | 0 |
+| clubs | 796 | 796 | 0 |
+| competitions | 65 | 65 | 0 |
+| games | 88 958 | 87 744 | 1 214 (compétition absente) |
+| appearances | 1 894 350 | 1 869 461 | 24 889 |
+| player_valuations | 656 301 | 656 301 | 0 |
+
+Rejets de `appearances`, dans l'ordre des contrôles : 2 joueurs, 14 200 matchs, 10 687 clubs et 0 compétition introuvables.
+
+Les liaisons de variables de flux (lignes rouges) entre écrivains et lecteurs imposent l'ordre : une table est écrite avant d'être relue. Les conserver.
+
+Non réalisé : `run_id`, rapport Excel des contrôles, contrôle que le club de l'apparition participe au match. Ce dernier point a été vérifié hors KNIME, dans pandas, sur les 22 263 lignes de `fact_performance` : aucun écart.
+
+## Spécification initiale (16 décembre 2026)
+
+Conservée comme référence : le workflow livré s'en écarte là où la section précédente l'indique. Les identifiants de nœuds ci-dessous ne sont pas ceux du fichier `.knwf`.
+
 Entrées : les tables E15 et le statut de schéma. Sorties : `clean_<table>.table`, `rejects_<table>.table`, contrôles agrégés. Exécuter le motif ci-dessous pour chaque source, puis les relations dans l'ordre compétition → club → games → appearances / player_valuations.
 
 | ID / nœud exact | Configuration | Connexions |

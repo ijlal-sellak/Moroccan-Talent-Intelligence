@@ -1,6 +1,6 @@
 # Règles ETL — membre 3
 
-Statut : référence Python exécutable, contrat KNIME à construire. Aucun DDL du membre 1 disponible dans cette copie. Les noms physiques, longueurs, nullabilités, clés techniques, contraintes et mesures SQL ne sont donc pas validés. Le classeur `data_mapping.xlsx` sépare les colonnes observées, les propositions logiques et le mapping physique (vide tant que bloqué).
+Statut : référence Python exécutable ; workflows KNIME construits et exécutés le 22 décembre 2026, avec un écart sur la règle 9 (Turquie et Russie) et des éléments non réalisés, décrits dans [`etl/knime/workflows/README.md`](../../etl/knime/workflows/README.md). Aucun DDL du membre 1 disponible dans cette copie. Les noms physiques, longueurs, nullabilités, clés techniques, contraintes et mesures SQL ne sont donc pas validés. Le classeur `data_mapping.xlsx` sépare les colonnes observées, les propositions logiques et le mapping physique (vide tant que bloqué).
 
 ## Contrats et granularités
 
