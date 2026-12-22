@@ -2,7 +2,9 @@
 
 Livraison du 16 décembre 2026 sur `feature/member3-data-quality`. Technologies retenues : CSV Transfermarkt → KNIME → SQL Server → Power BI. Les références Python permettent de tester les transformations avant leur reconstruction KNIME.
 
-**État réel : 10 tests synthétiques réussis ; notebook 02 exécuté (5 cellules de code) ; deux classeurs Excel générés et relus. Les six CSV sont absents des emplacements inspectés et aucun DDL SQL n'est disponible. Le profilage réel, le mapping physique et la validation SQL/KNIME restent donc non exécutés.** Le rapport ne reprend pas les statistiques du membre 2 comme des mesures actuelles.
+**État au 22 décembre 2026 : les six CSV sont disponibles localement, les six workflows KNIME sont construits et exécutés, et leurs contrôles passent.** Résultats, mode d'emploi et écarts avec les règles : [`workflows/README.md`](workflows/README.md). Le DDL SQL n'est pas encore disponible : le mapping physique et le chargement SQL Server restent à faire.
+
+**Livrables Python du 16 décembre, non régénérés depuis :** 10 tests synthétiques réussis, notebook 02 exécuté (5 cellules de code), deux classeurs Excel générés et relus. Ils ont été produits avant l'arrivée des CSV ; leurs mentions MISSING et NOT_RUN décrivent cette date, pas l'état actuel. Le rapport ne reprend pas les statistiques du membre 2 comme des mesures actuelles.
 
 ## Organisation et fichiers créés
 
@@ -16,7 +18,8 @@ Livraison du 16 décembre 2026 sur `feature/member3-data-quality`. Technologies 
 | `etl/knime/requirements-member3.txt` | Dépendances Python |
 | `etl/knime/config.example.json` | Contrat de paramètres KNIME/SQL, sans secret ; exemple documentaire, non lu par le moteur Python |
 | `etl/knime/README_MEMBER3.md` | Ce guide |
-| `etl/knime/workflows/README.md` | Paramètres, motifs de jointure/rejet et connexion SQL Server |
+| `etl/knime/workflows/*.knwf` | Les six workflows KNIME, exportés sans données |
+| `etl/knime/workflows/README.md` | État, exécution, point à trancher, spécification commune |
 | `etl/knime/workflows/01_Extraction/README.md` | Extraction, inventaire et schémas |
 | `etl/knime/workflows/02_Data_Quality/README.md` | Qualité et séparation des rejets |
 | `etl/knime/workflows/03_Dimensions/README.md` | Cinq dimensions |
@@ -76,17 +79,17 @@ Les avertissements Jupyter concernant la boucle d'événements Windows et le tra
 
 ## Actions manuelles restantes, dans l'ordre des dépendances
 
-1. Fournir `players.csv`, `clubs.csv`, `competitions.csv`, `appearances.csv`, `games.csv`, `player_valuations.csv` et le DDL du membre 1. Exécuter le moteur ; inspecter inventaire, hashes, types, clés, dates, rejets et références.
-2. Compléter le mapping physique pour **chaque attribut cible** : noms, types, PK/FK, transformations, règles, NULL, erreurs et validation. Décider les pays REVIEW, la politique SCD et l'éventuelle ligne inconnue. Les scripts existants du membre 1 doivent rester la référence.
-3. Installer/localiser KNIME, noter sa version, construire les six workflows selon les guides. Exécuter d'abord les jeux synthétiques, puis le snapshot complet. Vérifier les cardinalités avant toutes les jointures et comparer les clés/mesures aux références Python.
+1. Relancer le moteur Python et le notebook sur les six CSV pour remplacer les rapports du 16 décembre ; inspecter inventaire, hashes, types, clés, dates, rejets et références.
+2. Trancher le périmètre Turquie/Russie ([détails](workflows/README.md#point-à-trancher--turquie-et-russie)), puis obtenir le DDL du membre 1 et compléter le mapping physique pour **chaque attribut cible** : noms, types, PK/FK, transformations, règles, NULL, erreurs et validation. Décider les autres pays REVIEW, la politique SCD et l'éventuelle ligne inconnue. Les scripts existants du membre 1 doivent rester la référence.
+3. Comparer toutes les clés et mesures KNIME aux références Python. Seuls les volumes et un échantillon de KPI ont été comparés à un recalcul pandas.
 4. Configurer le connecteur SQL Server avec variables et identifiants d'exécution. Tester en lecture seule ; examiner les clés techniques et contraintes réelles. Finaliser les recherches des cinq FK Performance et deux FK Valorisation.
 5. Après autorisation distincte pour le DW partagé : implémenter le staging et le chargement transactionnel rejouable, dimensions avant faits, puis contrôler deux exécutions identiques. Aucun chargement n'a été réalisé ici.
 
-Captures à réaliser : inventaire/hashes réels et synthèse DQ dans le notebook ; diagramme ETL ; six workflows KNIME avec statuts ; règles/rejets de 02 ; cinq recherches de clés dans 04 ; deux recherches dans 05 ; comparaison et réconciliation de 06 ; schéma SQL réel et résultat de connexion sans afficher d'identifiants. Une capture de la situation actuelle doit indiquer clairement « sources absentes ».
+Captures à réaliser : inventaire/hashes réels et synthèse DQ dans le notebook ; diagramme ETL ; six workflows KNIME avec statuts ; règles/rejets de 02 ; cinq recherches de clés dans 04 ; deux recherches dans 05 ; comparaison et réconciliation de 06 ; schéma SQL réel et résultat de connexion sans afficher d'identifiants. Une capture des rapports du 16 décembre doit indiquer clairement « sources absentes à cette date ».
 
 ## Enregistrer la contribution avec Git
 
-La branche existante est deux commits derrière `main`. Aucun merge, rebase, commit ou push automatique n'a été fait. Coordonner son actualisation avec l'équipe avant la PR ; les livrables du membre 2 ne doivent pas être écrasés.
+La contribution, workflows compris, a été fusionnée dans `main` le 22 décembre 2026 ([pull request 4](https://github.com/ijlal-sellak/Moroccan-Talent-Intelligence/pull/4)). Les commandes ci-dessous sont celles du premier commit, le 16 décembre.
 
 ```powershell
 git branch --show-current
@@ -98,4 +101,4 @@ git diff --cached --check
 git commit -m "feat(member3): add data quality reference and KNIME ETL guides"
 ```
 
-Après revue, si vous souhaitez publier votre branche : `git push -u origin feature/member3-data-quality`. Ne pas ajouter globalement le dossier imbriqué avec `git add .`.
+Ne pas ajouter globalement le dossier imbriqué avec `git add .`.

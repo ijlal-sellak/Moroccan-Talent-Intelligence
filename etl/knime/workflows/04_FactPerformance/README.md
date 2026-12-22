@@ -1,5 +1,22 @@
 # 04_FactPerformance
 
+## Workflow livré
+
+Fichier : [`04_FactPerformance.knwf`](../04_FactPerformance.knwf), 18 nœuds, exécuté.
+
+`clean_appearances` → joueur (`dim_joueur`) → profils liés au Maroc → match (`clean_games`) → cohérence date et compétition → club historique (`dim_club`) → `est_europeen = 1` → `fact_performance`.
+
+- **Sortie : 22 263 lignes**, une par joueur et match, égales au recalcul pandas depuis les CSV.
+- `rejects_fact_performance_match` est vide : aucune incohérence de date ou de compétition avec le match.
+- Colonnes : `appearance_id`, `game_id`, `player_id`, `club_id`, `competition_id`, `date_sk`, `saison`, `minutes_jouees`, `buts`, `passes_decisives`, `cartons_jaunes`, `cartons_rouges`, `statut_reperage`.
+- Le filtre européen n'exclut aucune ligne. Il conserve 2 467 lignes de clubs turcs et russes, que la règle métier 9 exclurait : voir [Point à trancher](../README.md#point-à-trancher--turquie-et-russie).
+
+Les relations vers les cinq dimensions sont contrôlées dans 06. Non réalisé : export de toutes les performances avant filtrage, export CSV, recherche des clés SQL.
+
+## Spécification initiale (16 décembre 2026)
+
+Conservée comme référence : le workflow livré s'en écarte là où la section précédente l'indique. Les identifiants de nœuds ci-dessous ne sont pas ceux du fichier `.knwf`.
+
 Entrées : clean_appearances, clean_games, les cinq références de dimensions ; pour le chargement futur, correspondances SQL réelles des clés. Sorties : toutes performances valides et performances Maroc/Europe, rejets de recherche, sommes de contrôle.
 
 | ID / nœud exact | Configuration | Connexions |
