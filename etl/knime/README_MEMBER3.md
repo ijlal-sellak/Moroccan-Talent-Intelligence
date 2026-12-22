@@ -6,6 +6,7 @@ Livraison du 16 décembre 2026 sur `feature/member3-data-quality`. Technologies 
 
 ## Organisation et fichiers créés
 
+
 | Fichier | Rôle |
 |---|---|
 | `notebooks/02_data_quality.ipynb` | Notebook exécuté, résultats et visualisation |
