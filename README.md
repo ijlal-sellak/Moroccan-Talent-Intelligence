@@ -2,10 +2,9 @@
 
 ### Performance & Market Analysis | Football Business Intelligence
 
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+![Status](https://img.shields.io/badge/Status-Final%20Review-006233)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-Database-CC2927)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Analytics-F2C811)
-![Pentaho](https://img.shields.io/badge/Pentaho-Data%20Integration-blue)
 ![KNIME](https://img.shields.io/badge/KNIME-Analytics-yellow)
 ![Domain](https://img.shields.io/badge/Domain-Sports%20Analytics-darkgreen)
 
@@ -64,36 +63,25 @@ This project addresses the following question:
 
 ## 04. System Architecture
 
-```mermaid
-flowchart TD
-    A["Transfermarkt Dataset"] --> B["CSV / DuckDB"]
-    B --> C["SQL Staging Area"]
+![Architecture](docs/architecture/architecture_globale.png)
 
-    C --> D["Pentaho PDI"]
-    C --> E["KNIME Analytics Platform"]
+KNIME cleans the CSV files and fills a staging area. SQL Server assigns the
+surrogate keys, checks and stores the data. Power BI imports the seven
+warehouse tables. Details (in French): [architecture and model](docs/architecture/modele_dimensionnel.md).
 
-    D --> F["ETL Benchmark"]
-    E --> F
+### Results
 
-    F --> G["Selected ETL Pipeline"]
-    G --> H["SQL Server Data Warehouse"]
+| | |
+|---|---:|
+| Source rows checked | 2,690,619 |
+| Rows rejected, each with a reason | 26,103 |
+| Players linked to Morocco | 387 |
+| Appearances in European clubs | 22,263 |
+| Market valuations | 5,720 |
+| Warehouse tests passed | 46 / 46 |
+| SQL vs Power BI comparisons passed | 165 / 165 |
 
-    H --> I["Semantic Model & DAX"]
-    I --> J["Power BI Dashboards"]
-
-    J --> K["Player Performance"]
-    J --> L["Market Intelligence"]
-    J --> M["Talent Scouting"]
-
-    style A fill:#006233,color:#fff
-    style H fill:#C1272D,color:#fff
-    style J fill:#F2C811,color:#222
-    style F fill:#e2e8f0,color:#222
-```
-
-The architecture follows a structured Business Intelligence
-pipeline, from data acquisition and transformation to analytical
-reporting and decision support.
+![Overview page](bi/screenshots/01_overview.png)
 
 ---
 
@@ -102,11 +90,10 @@ reporting and decision support.
 | Technology | Purpose |
 |---|---|
 | Transfermarkt | Football data source |
-| CSV / DuckDB | Source data storage |
+| CSV | Source data storage |
 | SQL Server | Data Warehouse and staging |
 | SQL | Data manipulation and validation |
-| Pentaho PDI | ETL development and orchestration |
-| KNIME | ETL development and benchmarking |
+| KNIME | ETL development |
 | Power BI | Interactive dashboards |
 | DAX | Analytical measures and KPIs |
 | Git & GitHub | Version control and collaboration |
@@ -138,8 +125,7 @@ the public Transfermarkt dataset.
 | club_games | Club match statistics — optional |
 | game_lineups | Match lineups — optional |
 
-The exact dataset version, available columns and historical
-coverage will be documented after data profiling.
+Coverage and volumes: [`data/README.md`](data/README.md).
 
 Raw datasets are not stored in this repository.
 
@@ -147,7 +133,7 @@ Raw datasets are not stored in this repository.
 
 ## 07. Data Warehouse Design
 
-The proposed Data Warehouse is based on a **Fact Constellation
+The Data Warehouse is based on a **Fact Constellation
 Schema**, allowing multiple business processes to share common
 dimensions while preserving their respective granularities.
 
@@ -181,10 +167,9 @@ erDiagram
 |---|---|---|
 | FactPerformance | One player per match | Minutes, goals, assists, appearances, cards |
 | FactValorisation | One player per valuation date | Market value in euros |
-| FactMatchClub | One club per match — optional | Match count and available minutes |
 
-Historical club attribution will be added to valuation records
-only when supported by reliable source data.
+Valuations carry no club: the source does not guarantee the club at the
+valuation date. Columns: [data dictionary](docs/data_dictionary/dictionnaire_donnees.md).
 
 ---
 
@@ -231,245 +216,89 @@ flowchart LR
 
 ---
 
-## 09. Pentaho vs. KNIME Benchmark
+## 09. Tool Benchmark
 
-A comparative benchmark will be conducted to evaluate both
-ETL platforms under equivalent experimental conditions.
+KNIME was selected for ETL and Power BI for reporting. The choice rests on
+fit with the project: free desktop version, readable workflows, visible
+rejects and a tested SQL Server connection.
 
-| Evaluation Criterion | Weight |
-|---|---:|
-| Data quality and output accuracy | 30% |
-| Execution time and throughput | 25% |
-| Design and maintainability | 20% |
-| Reproducibility and error handling | 15% |
-| Installation and SQL compatibility | 10% |
-
-### Experimental Protocol
-
-- Use identical datasets and transformations.
-- Test equivalent SQL loading operations.
-- Evaluate samples of 10,000 and 100,000 rows, when available.
-- Perform three measured executions per scenario after warm-up.
-- Compare median execution times and output consistency.
-
-### Benchmark Results
-
-| Metric | Pentaho | KNIME |
-|---|---|---|
-| Execution time | Pending | Pending |
-| Throughput | Pending | Pending |
-| Data quality | Pending | Pending |
-| Reproducibility | Pending | Pending |
-| Final score | Pending | Pending |
-
-The final ETL solution will be selected based on measured
-results rather than theoretical assumptions.
+KNIME run times were measured. **Pentaho was not executed**, so no speed
+comparison is claimed. See the [benchmark](benchmark/README.md).
 
 ---
 
 ## 10. Key Performance Indicators
 
-| KPI | Description |
-|---|---|
-| Tracked Players | Distinct number of identified players |
-| Total Minutes | Cumulative playing time |
-| Appearances | Number of match appearances |
-| Total Goals | Goals scored |
-| Total Assists | Assists recorded |
-| Goals per 90 | Goals normalized per 90 minutes |
-| Assists per 90 | Assists normalized per 90 minutes |
-| Market Value | Latest known valuation at the selected date |
-| Market Value Growth | Percentage change in market valuation |
-| Young Talents | Players under a configurable age threshold |
-| Minutes per Match | Average playing time per appearance |
+Fifteen KPIs, defined in [`bi/dax`](bi/dax/README.md):
 
-Market valuations will not be summed across historical dates.
-Performance ratios will exclude invalid or zero playing time.
+- **Performance:** active players, appearances, minutes, minutes per
+  appearance, goals, assists, yellow and red cards, goals and assists per 90.
+- **Market value:** latest value of a player, average, maximum and total
+  value at a date, change over 12 months.
+
+Historical valuations are never summed: each player counts once. Missing
+data stays empty and is never shown as zero.
 
 ---
 
 ## 11. Power BI Dashboard
 
-The analytical platform will provide four complementary
-dashboard pages.
+| Page | Question answered |
+|---|---|
+| [Overview](bi/screenshots/01_overview.png) | How many players, where, in which positions? |
+| [Player Performance](bi/screenshots/02_player_performance.png) | Who plays, scores and assists? |
+| [Market Intelligence](bi/screenshots/03_market_intelligence.png) | What are players worth and who is rising? |
+| [Player Profile](bi/screenshots/04_player_profile.png) | What do we know about one player? |
 
-### Global Overview
-
-- Global player statistics.
-- Geographical distribution across Europe.
-- Distribution by league, club and position.
-- Interactive season and citizenship filters.
-
-### Player Performance
-
-- Playing time and appearances.
-- Goals and assists.
-- Performance per 90 minutes.
-- Seasonal performance evolution.
-- Player and competition comparisons.
-
-### Market Intelligence & Talent Potential
-
-- Historical market value evolution.
-- Market value growth.
-- Age versus market value analysis.
-- Young talent identification.
-- Player valuation rankings.
-
-### Individual Player Profile
-
-- Player identity and characteristics.
-- Club and competition information.
-- Performance history.
-- Market valuation history.
-- Scouting identification criteria.
-- Data freshness information.
-
-Dashboard screenshots will be added as development progresses.
+How to open and refresh it: [Power BI guide](docs/implementation/guide_power_bi.md).
 
 ---
 
 ## 12. Repository Structure
 
 ```text
-moroccan-talent-intelligence/
-│
-├── assets/
-│
-├── benchmark/
-│   ├── results/
-│   └── README.md
-│
-├── bi/
-│   ├── dashboards/
-│   ├── dax/
-│   └── screenshots/
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   ├── reference/
-│   └── README.md
-│
-├── docs/
-│   ├── architecture/
-│   ├── data_dictionary/
-│   ├── presentation/
-│   └── reports/
-│
-├── etl/
-│   ├── pentaho/
-│   │   ├── jobs/
-│   │   └── transformations/
-│   └── knime/
-│       └── workflows/
-│
-├── sql/
-│   ├── staging/
-│   ├── dimensions/
-│   ├── facts/
-│   ├── views/
-│   └── validation/
-│
-├── tests/
-├── .gitignore
-└── README.md
+benchmark/            tool comparison and KNIME timings
+bi/dashboards/        Power BI project (MTI.pbip), no data
+bi/dax/               definition of the 15 KPIs
+bi/semantic_model/    relationships and model choices
+bi/screenshots/       real page captures and PDF
+bi/validation/        SQL vs Power BI comparison
+data/                 local data, not versioned
+docs/                 architecture, dictionary, guides, reports, slides
+etl/knime/workflows/  seven KNIME workflows
+notebooks/            profiling and data quality
+sql/                  V1 scripts (01 to 07)
+sql/dimensions, facts, loading, migration, reporting, validation
+                      current V2 model
+tests/                Python tests of the quality rules
 ```
 
 ---
 
-## 13. Project Roadmap
+## 13. Project Status
 
-### Phase 01 — Data Warehouse Design
-
-- [ ] Data source profiling
-- [ ] Business requirements analysis
-- [ ] Dimensional modeling
-- [ ] Data dictionary
-- [ ] SQL Server database creation
-
-### Phase 02 — ETL Benchmark
-
-- [ ] Pentaho prototype
-- [ ] KNIME prototype
-- [ ] Experimental benchmark
-- [ ] Performance evaluation
-- [ ] ETL platform selection
-
-### Phase 03 — ETL Implementation
-
-- [ ] Data extraction
-- [ ] Staging area implementation
-- [ ] Data cleaning and transformation
-- [ ] Dimension loading
-- [ ] Fact table loading
-- [ ] Data quality validation
-
-### Phase 04 — Business Intelligence
-
-- [ ] Power BI integration
-- [ ] Semantic model creation
-- [ ] DAX measures
-- [ ] Interactive dashboard development
-- [ ] KPI validation against SQL
-
-### Phase 05 — Final Delivery
-
-- [ ] Technical documentation
-- [ ] Final project report
-- [ ] Dashboard demonstration
-- [ ] Project presentation
+Work is complete except for three items: the Pentaho measurements, the
+migration on member 1's computer and the team review before merging. See the
+[progress matrix](docs/implementation/matrice_avancement.md) and the
+[delivery checklist](docs/implementation/checklist_livraison.md).
 
 ---
 
 ## 14. Getting Started
 
-### Prerequisites
+Follow the [reproduction guide](docs/implementation/guide_reproduction.md)
+(in French): install, create or migrate the database, load, validate, refresh
+the dashboard.
 
-- Git
-- SQL Server
-- SQL Server Management Studio
-- Pentaho Data Integration
-- KNIME Analytics Platform
-- Power BI Desktop
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/ijlal-sellak/moroccan-talent-intelligence.git
-
-cd moroccan-talent-intelligence
-```
-
-### Dataset Preparation
-
-Download the dataset from the official public source and
-place the required files inside:
-
-```text
-data/raw/
-```
-
-Database credentials and local connection parameters must
-not be committed to the repository.
-
-Detailed installation and execution instructions will be
-provided as the implementation progresses.
+Raw data, credentials and backups must not be committed.
 
 ---
 
 ## 15. Data Quality & Validation
 
-The project will implement validation procedures to ensure:
-
-- Primary key uniqueness.
-- Foreign key integrity.
-- Duplicate detection.
-- Missing value management.
-- Source-to-target reconciliation.
-- Consistency between SQL and Power BI measures.
-- Reproducibility of ETL workflows.
-- Traceability of source data and processing batches.
+- [Data quality report](docs/reports/rapport_qualite_donnees.md)
+- [SQL validation report](docs/validation/rapport_validation_sql.md)
+- [KPI comparison](bi/validation/Recette_KPI.md)
 
 ---
 
@@ -483,6 +312,8 @@ The project will implement validation procedures to ensure:
   transfer prices.
 - The project provides descriptive analytics and does not
   predict national team selection.
+- Turkish and Russian clubs count as European (UEFA confederation).
+  The team still has to confirm this choice.
 
 ---
 
@@ -503,7 +334,6 @@ Potential extensions include:
 
 - [Transfermarkt Datasets](https://github.com/dcaribou/transfermarkt-datasets)
 - [Microsoft SQL Server Documentation](https://learn.microsoft.com/sql/)
-- [Pentaho Data Integration](https://docs.pentaho.com/pdia-data-integration)
 - [KNIME Documentation](https://docs.knime.com/)
 - [Microsoft Power BI](https://learn.microsoft.com/power-bi/)
 
