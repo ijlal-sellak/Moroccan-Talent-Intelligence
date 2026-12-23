@@ -1,6 +1,6 @@
-# Les six workflows KNIME
+# Les sept workflows KNIME
 
-Les six workflows sont construits et ont été exécutés le 22 décembre 2026 dans KNIME Analytics Platform 5.12.0, sur les six CSV réels. Les fichiers `.knwf` sont exportés réinitialisés, donc sans données. Leur réimportation dans KNIME n'a pas été testée. Aucun chargement SQL Server n'est inclus : le DDL du membre 1 n'est pas encore dans le dépôt.
+Les workflows 01 à 06 ont été exécutés le 22 décembre 2026 et le workflow 07 le 23 décembre, dans KNIME Analytics Platform 5.12.0, sur les six CSV réels. Les fichiers `.knwf` sont exportés réinitialisés, donc sans données. La réimportation de 01 à 06 n'a pas été testée. Le chargement SQL Server est dans le workflow 07.
 
 | Workflow | Nœuds | Résultat principal | Détails |
 |---|---:|---|---|
@@ -10,6 +10,7 @@ Les six workflows sont construits et ont été exécutés le 22 décembre 2026 d
 | [`04_FactPerformance.knwf`](04_FactPerformance.knwf) | 18 | `fact_performance`, 22 263 lignes | [guide](04_FactPerformance/README.md) |
 | [`05_FactValorisation.knwf`](05_FactValorisation.knwf) | 10 | `fact_valorisation`, 5 720 lignes | [guide](05_FactValorisation/README.md) |
 | [`06_Validation.knwf`](06_Validation.knwf) | 100 | contrôles sans anomalie, deux tables KPI | [guide](06_Validation/README.md) |
+| [`07_Load_SQL_Server.knwf`](07_Load_SQL_Server.knwf) | 20 | sept tables chargées dans SQL Server | [guide](07_Load_SQL_Server/README.md) |
 
 ## Exécuter les workflows
 
@@ -18,6 +19,7 @@ Les six workflows sont construits et ont été exécutés le 22 décembre 2026 d
 3. Sur un autre ordinateur, adapter les chemins de **tous** les nœuds `CSV Reader`, `Table Reader` et `Table Writer` : ils sont absolus, sous `C:\Users\sdour\Moroccan-Talent-Intelligence\data\`.
 4. Créer le dossier `data/processed/member3/knime/` s'il n'existe pas.
 5. Exécuter les workflows de 01 à 06, dans l'ordre. Chacun lit les tables écrites par les précédents.
+6. Préparer SQL Server, puis exécuter le workflow 07 : voir son [guide](07_Load_SQL_Server/README.md).
 
 Les fichiers `.table` ne sont pas dans Git.
 
@@ -63,7 +65,7 @@ Ne lancer J4 que lorsque J3 est vide. Aucun `Joiner` ne doit être configuré en
 
 **R : rejet** : `Constant Value Column` pour `rejection_reason`, `Concatenate` des branches, puis `Table Writer` vers `rejects_<table>.table`. Une ligne exclue doit quitter le flux valide immédiatement pour éviter son double comptage. Les contrôles DQ peuvent se recouvrir, les branches de rejets doivent être disjointes.
 
-## SQL Server — configuration préparée, aucun chargement
+## SQL Server — configuration prévue avant le workflow 07
 
 `Credentials Configuration` → port de variables du `Microsoft SQL Server Connector`. Saisir les identifiants à l'exécution sans enregistrer de mot de passe. Lier serveur, port (1433 par défaut), base et schéma aux variables ; activer `encrypt=true`, `trustServerCertificate=false`, utiliser un certificat reconnu. Ne pas publier un workflow contenant des identifiants enregistrés. Un compte de lecture suffit pour la première validation.
 
