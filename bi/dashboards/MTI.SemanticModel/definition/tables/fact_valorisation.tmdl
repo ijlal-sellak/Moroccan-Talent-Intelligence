@@ -1,0 +1,40 @@
+/// Grain : une estimation de valeur d’un joueur à une date.
+table fact_valorisation
+	lineageTag: acec9e32-fc28-5ca8-a53c-470e63b8a4af
+
+	/// FK
+	column joueur_sk
+		dataType: int64
+		isHidden
+		lineageTag: dbf0b953-de0f-511b-9ed5-63a4ac733be9
+		summarizeBy: none
+		sourceColumn: joueur_sk
+
+	/// FK
+	column date_sk
+		dataType: int64
+		isHidden
+		lineageTag: d7d9b36b-5eae-5f55-a472-9b93edc97f25
+		summarizeBy: none
+		sourceColumn: date_sk
+
+	/// Estimation en euros. Ne jamais sommer l’historique.
+	column valeur_marchande_eur
+		dataType: decimal
+		isHidden
+		formatString: #,0 "€"
+		lineageTag: 8d6b7d58-f905-5014-bc5c-de5ae79a895d
+		summarizeBy: none
+		sourceColumn: valeur_marchande_eur
+
+	partition fact_valorisation = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="fact_valorisation"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"joueur_sk", "date_sk", "valeur_marchande_eur"})
+				in
+				    Colonnes
+
+	annotation PBI_ResultType = Table

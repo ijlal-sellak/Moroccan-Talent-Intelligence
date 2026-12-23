@@ -1,0 +1,85 @@
+/// Compétitions disputées.
+table dim_competition
+	lineageTag: c377fe23-e15c-5355-81a7-2dd1ac75ecc1
+
+	/// Clé technique
+	column competition_sk
+		dataType: int64
+		isHidden
+		lineageTag: ef883deb-b617-533a-943f-76ebd3d3de9c
+		summarizeBy: none
+		sourceColumn: competition_sk
+
+	/// Identifiant source
+	column competition_id
+		dataType: string
+		isHidden
+		lineageTag: 29b414db-3616-5677-bc24-3ebda02f757c
+		summarizeBy: none
+		sourceColumn: competition_id
+
+	/// Code texte de la compétition
+	column competition_source
+		dataType: string
+		isHidden
+		lineageTag: bdc70f32-1b21-5ca7-80c3-a426e48dbc8e
+		summarizeBy: none
+		sourceColumn: competition_source
+
+	/// Type source
+	column type_source
+		dataType: string
+		isHidden
+		lineageTag: b136ab2d-cc3f-5740-ba5a-f48f92a5a7d7
+		summarizeBy: none
+		sourceColumn: type_source
+
+	/// Vide pour une compétition internationale
+	column 'Pays de la compétition'
+		dataType: string
+		lineageTag: 824c5ca9-c671-5b25-9f92-7fb25ff689e9
+		summarizeBy: none
+		sourceColumn: Pays de la compétition
+
+	/// Confédération organisatrice
+	column 'Confédération'
+		dataType: string
+		lineageTag: 33905d09-a6fd-56be-8391-4901dbf8027d
+		summarizeBy: none
+		sourceColumn: Confédération
+
+	/// Compétition avec son pays
+	column 'Compétition' = dim_competition[competition_source] & IF(NOT ISBLANK(dim_competition[Pays de la compétition]), " (" & dim_competition[Pays de la compétition] & ")")
+		dataType: string
+		lineageTag: 93a44e75-ab4a-5f93-b331-b48a5097c8a8
+		summarizeBy: none
+
+	/// Type traduit en français
+	column 'Type de compétition' = SWITCH(dim_competition[type_source], "domestic_league", "Championnat", "domestic_cup", "Coupe nationale", "international_cup", "Coupe internationale", "national_team_competition", "Sélections nationales", "Autre")
+		dataType: string
+		lineageTag: f12a12f1-3092-50f2-9087-305a70bbf642
+		summarizeBy: none
+
+	hierarchy 'Type et compétition'
+		lineageTag: ccfc85d4-785f-5c9b-a28e-3cfbc9ce5cf6
+
+		level 'Type de compétition'
+			lineageTag: 35884e6d-d759-5ef2-9ce2-96ea6e2dc7e4
+			column: 'Type de compétition'
+
+		level 'Compétition'
+			lineageTag: 24fe1a91-9f9b-5115-9459-cfdd121dd93b
+			column: 'Compétition'
+
+	partition dim_competition = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="dim_competition"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"competition_sk", "competition_id", "nom_competition", "type_competition", "pays", "confederation"}),
+				    Noms = Table.RenameColumns(Colonnes, {{"nom_competition", "competition_source"}, {"type_competition", "type_source"}, {"pays", "Pays de la compétition"}, {"confederation", "Confédération"}})
+				in
+				    Noms
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,116 @@
+/// Grain : un joueur dans un match (une apparition).
+table fact_performance
+	lineageTag: 1912fe7c-e5cf-5eb2-a3fb-46e4a0382291
+
+	/// Identifiant source, unique
+	column appearance_id
+		dataType: string
+		isHidden
+		lineageTag: 72ce69bb-f83f-5b96-b21d-8bca447d2f8b
+		summarizeBy: none
+		sourceColumn: appearance_id
+
+	/// Identifiant du match
+	column game_id
+		dataType: int64
+		isHidden
+		lineageTag: 363a36e7-24a3-506d-b371-f06ab2902479
+		summarizeBy: none
+		sourceColumn: game_id
+
+	/// FK
+	column joueur_sk
+		dataType: int64
+		isHidden
+		lineageTag: 4a447291-2559-5fb5-88d2-44702956aeee
+		summarizeBy: none
+		sourceColumn: joueur_sk
+
+	/// FK
+	column club_sk
+		dataType: int64
+		isHidden
+		lineageTag: 0b059e22-4917-53ee-b60b-b27ee407c5bb
+		summarizeBy: none
+		sourceColumn: club_sk
+
+	/// FK
+	column competition_sk
+		dataType: int64
+		isHidden
+		lineageTag: 6ef91b8c-32ff-5cf7-84e1-4fecf9f03a70
+		summarizeBy: none
+		sourceColumn: competition_sk
+
+	/// FK
+	column saison_sk
+		dataType: int64
+		isHidden
+		lineageTag: c03979fa-2220-57e8-a5ad-1d2db0bca443
+		summarizeBy: none
+		sourceColumn: saison_sk
+
+	/// FK
+	column date_sk
+		dataType: int64
+		isHidden
+		lineageTag: 870f8326-895d-5b58-9616-26aa1ef7baa6
+		summarizeBy: none
+		sourceColumn: date_sk
+
+	/// Minutes jouées
+	column minutes_jouees
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: febeae08-3235-57ee-aec4-7e5a7a50a2e0
+		summarizeBy: none
+		sourceColumn: minutes_jouees
+
+	/// Buts
+	column buts
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e702da12-b096-550d-a930-58c3e2b2f87c
+		summarizeBy: none
+		sourceColumn: buts
+
+	/// Passes décisives
+	column passes_decisives
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e6dfd590-ea88-5006-ac97-5b06a50f493e
+		summarizeBy: none
+		sourceColumn: passes_decisives
+
+	/// Cartons jaunes
+	column cartons_jaunes
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 93aed098-ff2f-5b46-a748-e63a90ebbd5a
+		summarizeBy: none
+		sourceColumn: cartons_jaunes
+
+	/// Cartons rouges
+	column cartons_rouges
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 425d1999-8d8d-5fb2-a23d-d60bfc60eafb
+		summarizeBy: none
+		sourceColumn: cartons_rouges
+
+	partition fact_performance = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="fact_performance"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"appearance_id", "game_id", "joueur_sk", "club_sk", "competition_sk", "saison_sk", "date_sk", "minutes_jouees", "buts", "passes_decisives", "cartons_jaunes", "cartons_rouges"})
+				in
+				    Colonnes
+
+	annotation PBI_ResultType = Table

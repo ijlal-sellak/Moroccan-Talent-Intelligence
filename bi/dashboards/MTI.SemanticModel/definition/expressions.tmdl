@@ -1,0 +1,12 @@
+/// Serveur SQL Server. À adapter sur un autre poste.
+expression Serveur = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 760c9568-8463-5a87-8503-6963c95c5412
+
+	annotation PBI_ResultType = Text
+
+/// Base du data warehouse.
+expression Base = "DW_MoroccanTalent" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 69678d62-49b4-50f1-8191-0e3fe94ac5aa
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,330 @@
+/// Mesures DAX du projet. Aucune donnée.
+table _Mesures
+	lineageTag: 21cb6f42-8dfc-5828-9986-b6971fc8f459
+
+	/// KPI 1. Joueurs distincts ayant au moins une apparition dans la sélection.
+	measure 'Joueurs actifs' = DISTINCTCOUNT(fact_performance[joueur_sk])
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: 08ac3a9c-c9d0-5606-8d86-0be268521112
+
+	/// KPI 2. Nombre d’apparitions (un joueur dans un match).
+	measure Apparitions = COUNTROWS(fact_performance)
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: 531a2ba6-2279-5739-bb6c-1ac638dfd22d
+
+	/// KPI 3. Total des minutes jouées.
+	measure 'Minutes jouées' = SUM(fact_performance[minutes_jouees])
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: c69cab24-5fd0-5784-a12e-6f05a4d10739
+
+	/// KPI 4. Minutes jouées / apparitions. Vide sans apparition.
+	measure 'Minutes par apparition' = DIVIDE([Minutes jouées], [Apparitions])
+		formatString: #,0.0
+		displayFolder: 1. Performance
+		lineageTag: 71398921-cc95-57ea-84c4-873fb84a8685
+
+	/// KPI 5. Total des buts.
+	measure Buts = SUM(fact_performance[buts])
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: 72471746-4a92-5a06-95ec-c1231a477257
+
+	/// KPI 6. Total des passes décisives.
+	measure 'Passes décisives' = SUM(fact_performance[passes_decisives])
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: bee6a1cf-361c-5fb9-9816-fac117f5174f
+
+	/// KPI 7. Total des cartons jaunes.
+	measure 'Cartons jaunes' = SUM(fact_performance[cartons_jaunes])
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: c0cb5544-1277-590d-b92a-534eaf30d685
+
+	/// KPI 8. Total des cartons rouges.
+	measure 'Cartons rouges' = SUM(fact_performance[cartons_rouges])
+		formatString: #,0
+		displayFolder: 1. Performance
+		lineageTag: 577240e8-89e1-5815-9e5d-1d2fdf6d1661
+
+	/// KPI 9. Buts x 90 / minutes jouées. Vide si aucune minute. Peu fiable sous 450 minutes.
+	measure 'Buts par 90 min' = DIVIDE([Buts] * 90, [Minutes jouées])
+		formatString: 0.00
+		displayFolder: 1. Performance
+		lineageTag: 6d815eac-b235-58c6-847d-8afad2b91f0a
+
+	/// KPI 10. Passes décisives x 90 / minutes jouées. Vide si aucune minute. Peu fiable sous 450 minutes.
+	measure 'Passes décisives par 90 min' = DIVIDE([Passes décisives] * 90, [Minutes jouées])
+		formatString: 0.00
+		displayFolder: 1. Performance
+		lineageTag: 97b51a03-1552-55c9-a24e-fb9e9680cf24
+
+	/// KPI 11. Dernière estimation connue à la date d’analyse, pour un seul joueur. Vide si plusieurs joueurs.
+	measure 'Dernière valeur marchande' = 
+			VAR D = [Date d'analyse]
+			VAR NbJoueurs = CALCULATE(DISTINCTCOUNT(fact_valorisation[joueur_sk]), REMOVEFILTERS(dim_date), dim_date[Date] <= D)
+			VAR DerniereCle = CALCULATE(MAX(fact_valorisation[date_sk]), REMOVEFILTERS(dim_date), dim_date[Date] <= D)
+			RETURN
+			    IF(
+			        NbJoueurs = 1,
+			        CALCULATE(SUM(fact_valorisation[valeur_marchande_eur]), REMOVEFILTERS(dim_date), fact_valorisation[date_sk] = DerniereCle)
+			    )
+		formatString: #,0 "€"
+		displayFolder: 2. Valeur marchande
+		lineageTag: c9388c05-8267-51c0-a062-4200b866f04e
+
+	/// KPI 12. Moyenne des valeurs en vigueur : une valeur par joueur, la dernière des 12 mois précédant la date d’analyse.
+	measure 'Valeur marchande moyenne' = DIVIDE([Valeur marchande totale à date], [Joueurs valorisés])
+		formatString: #,0 "€"
+		displayFolder: 2. Valeur marchande
+		lineageTag: c8187ab7-677a-5434-bff6-a32549c90649
+
+	/// KPI 13. Plus haute estimation observée sur la période sélectionnée.
+	measure 'Valeur marchande maximale' = MAX(fact_valorisation[valeur_marchande_eur])
+		formatString: #,0 "€"
+		displayFolder: 2. Valeur marchande
+		lineageTag: d63ffe88-b6e8-5b29-aa6b-5023e15df5ee
+
+	/// KPI 14. Somme des valeurs en vigueur : une seule valeur par joueur. Ne somme jamais l’historique.
+	measure 'Valeur marchande totale à date' = 
+			VAR D = [Date d'analyse]
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            VALUES(fact_valorisation[joueur_sk]),
+			            VAR DerniereCle = CALCULATE(MAX(fact_valorisation[date_sk]))
+			            RETURN CALCULATE(SUM(fact_valorisation[valeur_marchande_eur]), fact_valorisation[date_sk] = DerniereCle)
+			        ),
+			        REMOVEFILTERS(dim_date),
+			        dim_date[Date] <= D && dim_date[Date] > EDATE(D, -12)
+			    )
+		formatString: #,0 "€"
+		displayFolder: 2. Valeur marchande
+		lineageTag: d68fcddb-c000-56e5-a502-4d5eb048fa62
+
+	/// KPI 15. Variation des valeurs en vigueur entre D - 12 mois et D, pour les joueurs valorisés aux deux dates.
+	measure 'Évolution sur 12 mois' = 
+			VAR Cohorte = FILTER(
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES(fact_valorisation[joueur_sk]), REMOVEFILTERS(dim_date)),
+			        "@fin", [Valeur marchande totale à date],
+			        "@debut", [Valeur en vigueur 12 mois avant]
+			    ),
+			    NOT ISBLANK([@fin]) && [@debut] > 0
+			)
+			RETURN DIVIDE(SUMX(Cohorte, [@fin]) - SUMX(Cohorte, [@debut]), SUMX(Cohorte, [@debut]))
+		formatString: +0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Valeur marchande
+		lineageTag: c77d0391-f95d-5348-9bb5-9536f3e9f802
+
+	/// Dernière valorisation du data warehouse, plafonnée par la fin de la période sélectionnée.
+	measure 'Date d''analyse' = 
+			VAR DerniereValorisation = CALCULATE(MAXX(fact_valorisation, RELATED(dim_date[Date])), REMOVEFILTERS())
+			RETURN IF(MIN(dim_date[Date]) <= DerniereValorisation, MIN(DerniereValorisation, MAX(dim_date[Date])))
+		formatString: dd/mm/yyyy
+		displayFolder: 2. Valeur marchande
+		lineageTag: 735591f6-bbb3-5842-92fc-fcf9a0466a8f
+
+	/// Joueurs ayant une estimation dans les 12 mois précédant la date d’analyse.
+	measure 'Joueurs valorisés' = 
+			VAR D = [Date d'analyse]
+			RETURN CALCULATE(DISTINCTCOUNT(fact_valorisation[joueur_sk]), REMOVEFILTERS(dim_date), dim_date[Date] <= D && dim_date[Date] > EDATE(D, -12))
+		formatString: #,0
+		displayFolder: 2. Valeur marchande
+		lineageTag: 95079282-2a1f-5364-a91e-bd6193ae86f8
+
+	/// Somme des valeurs en vigueur 12 mois avant la date d’analyse.
+	measure 'Valeur en vigueur 12 mois avant' = 
+			VAR D = EDATE([Date d'analyse], -12)
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            VALUES(fact_valorisation[joueur_sk]),
+			            VAR DerniereCle = CALCULATE(MAX(fact_valorisation[date_sk]))
+			            RETURN CALCULATE(SUM(fact_valorisation[valeur_marchande_eur]), fact_valorisation[date_sk] = DerniereCle)
+			        ),
+			        REMOVEFILTERS(dim_date),
+			        dim_date[Date] <= D && dim_date[Date] > EDATE(D, -12)
+			    )
+		formatString: #,0 "€"
+		displayFolder: 2. Valeur marchande
+		lineageTag: 96887b5d-eafb-5765-a275-eed533a8acbc
+
+	/// Écart en euros entre D - 12 mois et D, même cohorte que l’évolution en pourcentage.
+	measure 'Variation sur 12 mois' = 
+			SUMX(
+			    CALCULATETABLE(VALUES(fact_valorisation[joueur_sk]), REMOVEFILTERS(dim_date)),
+			    VAR Fin = [Valeur marchande totale à date]
+			    VAR Debut = [Valeur en vigueur 12 mois avant]
+			    RETURN IF(NOT ISBLANK(Fin) && Debut > 0, Fin - Debut)
+			)
+		formatString: +#,0 "€";-#,0 "€";0 "€"
+		displayFolder: 2. Valeur marchande
+		lineageTag: 21ad4942-1b3e-5829-b2ca-5bd648dd4580
+
+	/// Date de la dernière estimation connue à la date d’analyse.
+	measure 'Date de la dernière valorisation' = 
+			VAR D = [Date d'analyse]
+			RETURN CALCULATE(MAXX(fact_valorisation, RELATED(dim_date[Date])), REMOVEFILTERS(dim_date), dim_date[Date] <= D)
+		formatString: dd/mm/yyyy
+		displayFolder: 2. Valeur marchande
+		lineageTag: 5644caa2-ee3e-5d4b-8b8a-79f54f980537
+
+	/// Estimations enregistrées sur la période.
+	measure 'Nombre d''estimations' = COUNTROWS(fact_valorisation)
+		formatString: #,0
+		displayFolder: 2. Valeur marchande
+		lineageTag: a5b5f9e5-31da-5550-96c8-974ebab05f54
+
+	/// Notion A. Estimations datées exactement du dernier jour de la période. Vide si aucune.
+	measure 'Valeur à la date exacte' = 
+			VAR D = MAX(dim_date[Date])
+			RETURN CALCULATE(SUM(fact_valorisation[valeur_marchande_eur]), dim_date[Date] = D)
+		formatString: #,0 "€"
+		displayFolder: 4. Compléments
+		lineageTag: a2fb0704-33b1-5c7f-b166-1d424ecf0944
+
+	/// Notion C. Moyenne de toutes les estimations de la période, à ne pas confondre avec le KPI 12.
+	measure 'Moyenne des observations historiques' = AVERAGE(fact_valorisation[valeur_marchande_eur])
+		formatString: #,0 "€"
+		displayFolder: 4. Compléments
+		lineageTag: 74cb1340-7e0d-53c0-b7a6-67b6970d303b
+
+	/// Âge révolu du joueur sélectionné à la date d’analyse. Vide sans date de naissance.
+	measure 'Âge à la date d''analyse' = 
+			VAR Naissance = SELECTEDVALUE(dim_joueur[Date de naissance])
+			VAR D = [Date d'analyse]
+			RETURN IF(NOT ISBLANK(Naissance) && NOT ISBLANK(D), INT((YEAR(D) * 10000 + MONTH(D) * 100 + DAY(D) - YEAR(Naissance) * 10000 - MONTH(Naissance) * 100 - DAY(Naissance)) / 10000))
+		formatString: 0
+		displayFolder: 4. Compléments
+		lineageTag: e798aa40-4f1b-58c2-9353-8425d0f06d19
+
+	/// Âge révolu du joueur à la date de sa dernière valorisation.
+	measure 'Âge à la valorisation' = 
+			VAR Naissance = SELECTEDVALUE(dim_joueur[Date de naissance])
+			VAR D = [Date de la dernière valorisation]
+			RETURN IF(NOT ISBLANK(Naissance) && NOT ISBLANK(D), INT((YEAR(D) * 10000 + MONTH(D) * 100 + DAY(D) - YEAR(Naissance) * 10000 - MONTH(Naissance) * 100 - DAY(Naissance)) / 10000))
+		formatString: 0
+		displayFolder: 4. Compléments
+		lineageTag: 722fb8da-a70b-594e-93c2-43fa5b249e2e
+
+	/// Buts + passes décisives.
+	measure 'Contributions offensives' = [Buts] + [Passes décisives]
+		formatString: #,0
+		displayFolder: 4. Compléments
+		lineageTag: 6e2174b9-d689-5b0c-bd01-005cedca89f0
+
+	/// Minutes minimales choisies ; 450 par défaut.
+	measure 'Seuil appliqué' = SELECTEDVALUE('Seuil minutes'[Seuil], 450)
+		formatString: #,0
+		displayFolder: 4. Compléments
+		lineageTag: be3034fa-0028-57fa-b537-038fe97791f7
+
+	/// Buts par 90 minutes, seulement si le joueur atteint le seuil de minutes.
+	measure 'Buts par 90 min (seuil)' = IF([Minutes jouées] >= [Seuil appliqué], [Buts par 90 min])
+		formatString: 0.00
+		displayFolder: 4. Compléments
+		lineageTag: 5a3919b0-8f1e-5229-8cd5-2e14ece1a5e4
+
+	/// Joueurs dont la valeur en vigueur tombe dans la tranche.
+	measure 'Joueurs par tranche' = 
+			VAR Bas = MIN('Tranches de valeur'[Min])
+			VAR Haut = MAX('Tranches de valeur'[Max])
+			VAR Nb = COUNTROWS(
+			    FILTER(
+			        ADDCOLUMNS(CALCULATETABLE(VALUES(fact_valorisation[joueur_sk]), REMOVEFILTERS(dim_date)), "@valeur", [Valeur marchande totale à date]),
+			        NOT ISBLANK([@valeur]) && [@valeur] >= Bas && [@valeur] < Haut
+			    )
+			)
+			RETURN Nb
+		formatString: #,0
+		displayFolder: 4. Compléments
+		lineageTag: 4fc9592e-0abd-5307-9842-69b4676e0fbf
+
+	/// Texte de la carte KPI 11.
+	measure 'Dernière valeur (carte)' = 
+			IF(
+			    HASONEVALUE(dim_joueur[Joueur]),
+			    IF(ISBLANK([Dernière valeur marchande]), "–", FORMAT([Dernière valeur marchande] / 1000000, "#,0.00", "fr-FR") & " M€"),
+			    "Choisir un joueur"
+			)
+		displayFolder: 3. Affichage
+		lineageTag: b56581cd-2eea-5c90-b986-bb87fca46677
+
+	/// Titre de la page de profil.
+	measure 'Titre joueur' = IF(HASONEVALUE(dim_joueur[Joueur]), SELECTEDVALUE(dim_joueur[Joueur]), "Choisir un joueur")
+		displayFolder: 3. Affichage
+		lineageTag: 77237cb2-e1ce-5e73-babf-1f3c091e328a
+
+	/// Explique ce qui manque pour le joueur choisi.
+	measure 'Message joueur' = 
+			VAR APerf = NOT ISEMPTY(fact_performance)
+			VAR AVal = NOT ISEMPTY(fact_valorisation)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        NOT HASONEVALUE(dim_joueur[Joueur]), "Sélectionnez un joueur dans la liste.",
+			        APerf && AVal, "Performance et valorisations disponibles. Âge calculé au " & FORMAT([Date d'analyse], "dd/MM/yyyy", "fr-FR") & ".",
+			        APerf, "Aucune valorisation enregistrée pour ce joueur : les indicateurs de valeur restent vides.",
+			        AVal, "Aucune apparition dans un club européen pour ce joueur : les indicateurs de performance restent vides.",
+			        "Aucune apparition ni valorisation dans le data warehouse pour ce joueur."
+			    )
+		displayFolder: 3. Affichage
+		lineageTag: 16e6ad60-d8a9-5202-8c30-1cf625f85ec6
+
+	/// Rappelle la date et la portée des valeurs.
+	measure 'Note de valeur' = "Valeurs au " & FORMAT([Date d'analyse], "dd/MM/yyyy", "fr-FR") & " : une par joueur, datant de moins de 12 mois. Saison, club et compétition ne filtrent pas les valeurs."
+		displayFolder: 3. Affichage
+		lineageTag: 8de018dd-32d1-59d0-9d9d-4adbd2b99909
+
+	/// Décrit la population et la période affichées.
+	measure 'Note de sélection' = 
+			VAR Nb = COUNTROWS(dim_joueur)
+			RETURN IF(HASONEVALUE(dim_joueur[Joueur]), SELECTEDVALUE(dim_joueur[Joueur]), FORMAT(Nb, "#,0", "fr-FR") & " joueurs étudiés dans la sélection") & " · clubs européens · saisons " & CALCULATE(MIN(dim_saison[Saison]), fact_performance) & " à " & CALCULATE(MAX(dim_saison[Saison]), fact_performance)
+		displayFolder: 3. Affichage
+		lineageTag: 3b58be4a-5858-5ab1-996d-f5633d02f278
+
+	/// Titre du classement avec seuil.
+	measure 'Titre ratio' = "Buts par 90 min · joueurs à partir de " & FORMAT([Seuil appliqué], "#,0", "fr-FR") & " minutes"
+		displayFolder: 3. Affichage
+		lineageTag: 9fc85a03-75f3-5f76-b75f-7e24d004563a
+
+	/// Texte de carte : tiret quand la donnée manque.
+	measure 'Apparitions (carte)' = IF(ISBLANK([Apparitions]), "–", FORMAT([Apparitions], "#,0", "fr-FR"))
+		displayFolder: 3. Affichage
+		lineageTag: 59c01633-63d7-5896-9df6-11f8f2ffc737
+
+	/// Texte de carte : tiret quand la donnée manque.
+	measure 'Minutes jouées (carte)' = IF(ISBLANK([Minutes jouées]), "–", FORMAT([Minutes jouées], "#,0", "fr-FR"))
+		displayFolder: 3. Affichage
+		lineageTag: ee62872c-1112-5849-97eb-e6635b3de7a1
+
+	/// Texte de carte : tiret quand la donnée manque.
+	measure 'Buts (carte)' = IF(ISBLANK([Buts]), "–", FORMAT([Buts], "#,0", "fr-FR"))
+		displayFolder: 3. Affichage
+		lineageTag: b8b1f2c5-f968-56bb-a258-915e4feb9c05
+
+	/// Texte de carte : tiret quand la donnée manque.
+	measure 'Passes décisives (carte)' = IF(ISBLANK([Passes décisives]), "–", FORMAT([Passes décisives], "#,0", "fr-FR"))
+		displayFolder: 3. Affichage
+		lineageTag: 1bfcd9af-6d77-5b5d-b7bd-151f8742d770
+
+	/// Texte de carte : tiret quand la donnée manque.
+	measure 'Valeur maximale (carte)' = IF(ISBLANK([Valeur marchande maximale]), "–", FORMAT([Valeur marchande maximale] / 1000000, "#,0.00", "fr-FR") & " M€")
+		displayFolder: 3. Affichage
+		lineageTag: 7c48befa-44c2-50e9-8560-e8d49568f81a
+
+	column vide
+		dataType: string
+		isHidden
+		lineageTag: 08596d8d-f1d4-5d8d-b84d-34a2ed308fc0
+		summarizeBy: none
+		sourceColumn: vide
+
+	partition _Mesures = m
+		mode: import
+		source = #table(type table [vide = text], {})
+

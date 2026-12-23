@@ -1,0 +1,116 @@
+/// Calendrier continu du 20/01/2000 au 06/07/2026.
+table dim_date
+	lineageTag: b41affa7-23b8-555d-9c94-2002dca8746f
+	dataCategory: Time
+
+	/// Clé technique AAAAMMJJ
+	column date_sk
+		dataType: int64
+		isHidden
+		lineageTag: 9de18b93-36b0-5e1c-9031-9919a7d44c8b
+		summarizeBy: none
+		sourceColumn: date_sk
+
+	/// Date civile
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 6da7ab48-f40c-5867-8411-e9d3d2c234b2
+		summarizeBy: none
+		sourceColumn: Date
+
+	/// Année civile
+	column 'Année'
+		dataType: int64
+		formatString: 0
+		lineageTag: f6a940b5-a9a2-5983-b7fb-814a46929716
+		summarizeBy: none
+		sourceColumn: Année
+
+	/// Numéro du trimestre
+	column trimestre_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 672bb624-a102-536a-ac0c-1604ab739e50
+		summarizeBy: none
+		sourceColumn: trimestre_num
+
+	/// Numéro du mois
+	column mois_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5e2c03e9-bf0d-507b-96fd-98484d024ef3
+		summarizeBy: none
+		sourceColumn: mois_num
+
+	/// Nom du mois, trié par numéro
+	column Mois
+		dataType: string
+		lineageTag: 1b1de6df-8757-5a6d-a208-5e27617ad2a2
+		summarizeBy: none
+		sourceColumn: Mois
+		sortByColumn: mois_num
+
+	/// Jour du mois
+	column Jour
+		dataType: int64
+		formatString: 0
+		lineageTag: efc8910b-54af-5520-adca-312a73e86ddb
+		summarizeBy: none
+		sourceColumn: Jour
+
+	/// Trimestre civil
+	column Trimestre = "T" & dim_date[trimestre_num]
+		dataType: string
+		lineageTag: 8f317dd8-445f-56cd-acd2-f43fc0094588
+		summarizeBy: none
+
+	/// Mois et année
+	column 'Mois et année' = FORMAT(dim_date[Date], "MM/yyyy")
+		dataType: string
+		lineageTag: 691af517-ea3d-57ec-a52f-63c598692750
+		summarizeBy: none
+		sortByColumn: annee_mois
+
+	/// Clé de tri
+	column annee_mois = dim_date[Année] * 100 + dim_date[mois_num]
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5b995bf7-1bab-52b1-ba38-544400c06b2a
+		summarizeBy: none
+
+	hierarchy Calendrier
+		lineageTag: e49dc2ec-f932-5447-a55c-84c639a41bbf
+
+		level 'Année'
+			lineageTag: 86008938-c31e-547b-b7cb-32baa5896961
+			column: 'Année'
+
+		level Trimestre
+			lineageTag: 5570b7df-f196-567c-8b44-b4c4bc5b1f37
+			column: Trimestre
+
+		level Mois
+			lineageTag: 2c2436fc-f8b3-5df0-9ef6-f40753a0a66c
+			column: Mois
+
+		level Date
+			lineageTag: b4f41ae5-e42d-53f2-b0ea-f3448b84c5cc
+			column: Date
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="dim_date"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"date_sk", "date_complete", "annee", "trimestre", "mois", "nom_mois", "jour"}),
+				    Noms = Table.RenameColumns(Colonnes, {{"date_complete", "Date"}, {"annee", "Année"}, {"trimestre", "trimestre_num"}, {"mois", "mois_num"}, {"nom_mois", "Mois"}, {"jour", "Jour"}})
+				in
+				    Noms
+
+	annotation PBI_ResultType = Table
