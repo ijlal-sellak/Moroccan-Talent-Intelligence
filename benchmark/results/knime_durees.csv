@@ -1,0 +1,9 @@
+workflow,noeuds,duree_s,executions,date,statut,commentaire
+01_Extraction,24,,0,2026-12-22,NOT MEASURED,jamais exécuté d'un seul tenant
+02_Data_Quality,87,316,1,2026-12-22,MEASURED,précision ±1 s
+03_Dimensions,35,38,1,2026-12-22,MEASURED,précision ±1 s
+04_FactPerformance,18,27,1,2026-12-22,MEASURED,précision ±1 s
+05_FactValorisation,10,6,1,2026-12-22,MEASURED,précision ±1 s
+06_Validation,100,28,1,2026-12-22,MEASURED,précision ±1 s
+07_Load_SQL_Server,20,7,3,2026-12-23,MEASURED,"trois exécutions : 7, 16 et 6 s ; médiane 7 s ; base déjà chargée"
+Pentaho,,,0,,NOT EXECUTED,Pentaho n'est pas installé

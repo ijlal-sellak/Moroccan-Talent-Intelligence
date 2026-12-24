@@ -1,0 +1,258 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "t_matrice",
+  "position": {
+    "x": 413.0,
+    "y": 874,
+    "z": 31000,
+    "height": 290,
+    "width": 1167.0,
+    "tabOrder": 31000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_joueur"
+                    }
+                  },
+                  "Property": "Joueur"
+                }
+              },
+              "queryRef": "dim_joueur.Joueur",
+              "nativeQueryRef": "Joueur",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_saison"
+                    }
+                  },
+                  "Property": "Saison"
+                }
+              },
+              "queryRef": "dim_saison.Saison",
+              "nativeQueryRef": "Saison"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_club"
+                    }
+                  },
+                  "Property": "Club"
+                }
+              },
+              "queryRef": "dim_club.Club",
+              "nativeQueryRef": "Club"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Apparitions"
+                }
+              },
+              "queryRef": "_Mesures.Apparitions",
+              "nativeQueryRef": "Apparitions",
+              "displayName": "Apparitions"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Minutes jouées"
+                }
+              },
+              "queryRef": "_Mesures.Minutes jouées",
+              "nativeQueryRef": "Minutes jouées",
+              "displayName": "Minutes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Minutes par apparition"
+                }
+              },
+              "queryRef": "_Mesures.Minutes par apparition",
+              "nativeQueryRef": "Minutes par apparition",
+              "displayName": "Min./app."
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Buts"
+                }
+              },
+              "queryRef": "_Mesures.Buts",
+              "nativeQueryRef": "Buts",
+              "displayName": "Buts"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Passes décisives"
+                }
+              },
+              "queryRef": "_Mesures.Passes décisives",
+              "nativeQueryRef": "Passes décisives",
+              "displayName": "Passes déc."
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Buts par 90 min"
+                }
+              },
+              "queryRef": "_Mesures.Buts par 90 min",
+              "nativeQueryRef": "Buts par 90 min",
+              "displayName": "Buts/90"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Passes décisives par 90 min"
+                }
+              },
+              "queryRef": "_Mesures.Passes décisives par 90 min",
+              "nativeQueryRef": "Passes décisives par 90 min",
+              "displayName": "Passes/90"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Cartons jaunes"
+                }
+              },
+              "queryRef": "_Mesures.Cartons jaunes",
+              "nativeQueryRef": "Cartons jaunes",
+              "displayName": "Jaunes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Cartons rouges"
+                }
+              },
+              "queryRef": "_Mesures.Cartons rouges",
+              "nativeQueryRef": "Cartons rouges",
+              "displayName": "Rouges"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Mesures"
+                  }
+                },
+                "Property": "Minutes jouées"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Détail par joueur, saison et club (cliquer sur + pour développer)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Détail par joueur, saison et club (cliquer sur + pour développer)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

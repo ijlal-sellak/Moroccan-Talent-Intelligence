@@ -1,0 +1,186 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "identite",
+  "position": {
+    "x": 20,
+    "y": 270,
+    "z": 18000,
+    "height": 176,
+    "width": 380,
+    "tabOrder": 18000
+  },
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_joueur"
+                    }
+                  },
+                  "Property": "Poste"
+                }
+              },
+              "queryRef": "dim_joueur.Poste",
+              "nativeQueryRef": "Poste"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_joueur"
+                    }
+                  },
+                  "Property": "Sous-poste"
+                }
+              },
+              "queryRef": "dim_joueur.Sous-poste",
+              "nativeQueryRef": "Sous-poste"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_joueur"
+                    }
+                  },
+                  "Property": "Date de naissance"
+                }
+              },
+              "queryRef": "dim_joueur.Date de naissance",
+              "nativeQueryRef": "Date de naissance",
+              "displayName": "Naissance"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Âge à la date d'analyse"
+                }
+              },
+              "queryRef": "_Mesures.Âge à la date d'analyse",
+              "nativeQueryRef": "Âge à la date d'analyse",
+              "displayName": "Âge"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_joueur"
+                    }
+                  },
+                  "Property": "Pays de naissance"
+                }
+              },
+              "queryRef": "dim_joueur.Pays de naissance",
+              "nativeQueryRef": "Pays de naissance",
+              "displayName": "Pays natal"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_joueur"
+                    }
+                  },
+                  "Property": "Citoyenneté"
+                }
+              },
+              "queryRef": "dim_joueur.Citoyenneté",
+              "nativeQueryRef": "Citoyenneté"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "card": [
+        {
+          "properties": {
+            "barShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataLabels": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Identité'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Identité'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

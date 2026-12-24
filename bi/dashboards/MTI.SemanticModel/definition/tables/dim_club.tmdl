@@ -1,0 +1,90 @@
+/// Clubs. 20 clubs n’ont ni championnat ni pays dans la source ; aucun ne porte d’apparition.
+table dim_club
+	lineageTag: 0d28b258-4c2f-519d-95c9-6e7dc116fc3d
+
+	/// Clé technique
+	column club_sk
+		dataType: int64
+		isHidden
+		lineageTag: 43abe59d-0aa0-5260-bdde-9a6b2877dd5e
+		summarizeBy: none
+		sourceColumn: club_sk
+
+	/// Identifiant source
+	column club_id
+		dataType: int64
+		isHidden
+		lineageTag: b330a988-fa4a-5ab8-ab70-2c55f7daccd9
+		summarizeBy: none
+		sourceColumn: club_id
+
+	/// Nom du club
+	column Club
+		dataType: string
+		lineageTag: 00d9888d-88b1-5eac-b376-fe4ae0acfccc
+		summarizeBy: none
+		sourceColumn: Club
+
+	/// Code source du championnat
+	column domestic_competition_id
+		dataType: string
+		isHidden
+		lineageTag: 3dd2e224-3d0d-543b-a149-bf2e9d999e54
+		summarizeBy: none
+		sourceColumn: domestic_competition_id
+
+	/// Code texte du championnat
+	column championnat_source
+		dataType: string
+		isHidden
+		lineageTag: 83509b29-9e8a-53b1-a06a-df6cd8eca63b
+		summarizeBy: none
+		sourceColumn: championnat_source
+
+	/// Pays du championnat du club
+	column 'Pays du club'
+		dataType: string
+		lineageTag: af560d4a-bbbf-5f55-ad03-2741ef7bc369
+		summarizeBy: none
+		sourceColumn: Pays du club
+
+	/// Championnat rattaché à l’UEFA
+	column 'Club européen'
+		dataType: boolean
+		lineageTag: 549f7f2f-e28f-585d-be3b-2eda395efee2
+		summarizeBy: none
+		sourceColumn: Club européen
+
+	/// Championnat avec son pays : certains codes existent dans deux pays
+	column Championnat = IF(NOT ISBLANK(dim_club[championnat_source]), dim_club[championnat_source] & " (" & dim_club[Pays du club] & ")")
+		dataType: string
+		lineageTag: d91cfe47-4437-5f80-bfea-9791e361d128
+		summarizeBy: none
+
+	hierarchy 'Pays et club'
+		lineageTag: 3efc10f1-c8a6-5e67-9f27-28a0b535600a
+
+		level 'Pays du club'
+			lineageTag: 0f71ad7a-72d5-58b7-9555-ea4022a4a9d5
+			column: 'Pays du club'
+
+		level Championnat
+			lineageTag: 7f8e7665-bf85-5b88-aeaa-5948cf7563e2
+			column: Championnat
+
+		level Club
+			lineageTag: 57266061-404b-5bd4-af54-87e66b594012
+			column: Club
+
+	partition dim_club = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="dim_club"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"club_sk", "club_id", "nom_club", "domestic_competition_id", "championnat", "pays", "est_europeen"}),
+				    Noms = Table.RenameColumns(Colonnes, {{"nom_club", "Club"}, {"championnat", "championnat_source"}, {"pays", "Pays du club"}, {"est_europeen", "Club européen"}})
+				in
+				    Noms
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,43 @@
+/// Tranches utilisées par l’histogramme des valeurs. Borne basse incluse, borne haute exclue.
+table 'Tranches de valeur'
+	lineageTag: a2edff6b-5a4e-5879-bfc2-5be7005a0a68
+
+	column Tranche
+		dataType: string
+		lineageTag: bb9f6c98-947b-56c8-8720-59597fd8527e
+		summarizeBy: none
+		sourceColumn: [Tranche]
+		sortByColumn: Ordre
+
+	column Ordre
+		dataType: int64
+		isHidden
+		lineageTag: d95ac7be-15df-5d93-b71e-fba56f24608a
+		summarizeBy: none
+		sourceColumn: [Ordre]
+
+	column Min
+		dataType: double
+		isHidden
+		lineageTag: 313235a9-5984-518f-906d-079797a4dff7
+		summarizeBy: none
+		sourceColumn: [Min]
+
+	column Max
+		dataType: double
+		isHidden
+		lineageTag: 559bf8a7-13c1-52aa-9168-d2ffd0ed2a62
+		summarizeBy: none
+		sourceColumn: [Max]
+
+	partition 'Tranches de valeur' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Tranche", STRING, "Ordre", INTEGER, "Min", DOUBLE, "Max", DOUBLE,
+				    {
+				        {"< 0,5 M€", 1, 0, 500000}, {"0,5–1 M€", 2, 500000, 1000000}, {"1–5 M€", 3, 1000000, 5000000},
+				        {"5–10 M€", 4, 5000000, 10000000}, {"10–25 M€", 5, 10000000, 25000000}, {"≥ 25 M€", 6, 25000000, 1000000000}
+				    }
+				)
+

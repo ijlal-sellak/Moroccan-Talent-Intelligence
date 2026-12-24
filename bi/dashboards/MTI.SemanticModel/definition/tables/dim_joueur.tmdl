@@ -1,0 +1,95 @@
+/// Joueurs du référentiel. Les 387 joueurs étudiés sont ceux dont le périmètre vaut « Population étudiée ».
+table dim_joueur
+	lineageTag: 0732e077-cc32-51d7-9c44-fba1018e84a9
+
+	/// Clé technique
+	column joueur_sk
+		dataType: int64
+		isHidden
+		lineageTag: c7d602bf-a945-5a2e-b2d5-7f76f900b605
+		summarizeBy: none
+		sourceColumn: joueur_sk
+
+	/// Identifiant source
+	column player_id
+		dataType: int64
+		isHidden
+		lineageTag: 0e42eb8a-171a-5bf7-b65a-e3fb03a95a0f
+		summarizeBy: none
+		sourceColumn: player_id
+
+	/// Nom du joueur (unique dans la population étudiée)
+	column Joueur
+		dataType: string
+		lineageTag: da38aa52-bb49-5c46-94f3-7bb93cb7e5b8
+		summarizeBy: none
+		sourceColumn: Joueur
+
+	/// Date de naissance ; vide si inconnue
+	column 'Date de naissance'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 58fa56b5-bbff-53a7-b334-e5a6a1c5787a
+		summarizeBy: none
+		sourceColumn: Date de naissance
+
+	/// Libellé de la source
+	column 'Pays de naissance'
+		dataType: string
+		lineageTag: fed1586f-7a3b-5e66-89bb-aa6eab41c523
+		summarizeBy: none
+		sourceColumn: Pays de naissance
+
+	/// Libellé de la source
+	column 'Citoyenneté'
+		dataType: string
+		lineageTag: 3a9c2c31-609a-5c66-96ed-f49d4c2a5ea3
+		summarizeBy: none
+		sourceColumn: Citoyenneté
+
+	/// Valeur source : Attack, Midfield, Defender, Goalkeeper, Missing
+	column poste_source
+		dataType: string
+		isHidden
+		lineageTag: 9dba06ba-583e-5146-a11a-2e07c32d03b7
+		summarizeBy: none
+		sourceColumn: poste_source
+
+	/// Libellé de la source ; vide si inconnu
+	column 'Sous-poste'
+		dataType: string
+		lineageTag: 73ea74b8-f4f6-540c-b4ac-6b9f50f9ccaa
+		summarizeBy: none
+		sourceColumn: Sous-poste
+
+	/// Critère qui rattache le joueur au Maroc
+	column 'Statut de repérage'
+		dataType: string
+		lineageTag: 418c74a2-d274-5082-aa67-9753afbcdae3
+		summarizeBy: none
+		sourceColumn: Statut de repérage
+
+	/// Poste traduit en français
+	column Poste = SWITCH(dim_joueur[poste_source], "Attack", "Attaquant", "Midfield", "Milieu", "Defender", "Défenseur", "Goalkeeper", "Gardien", "Non renseigné")
+		dataType: string
+		lineageTag: 9e6d5782-e443-5208-9d47-b561e1015e6e
+		summarizeBy: none
+
+	/// Population étudiée : 387 joueurs repérés par la citoyenneté ou la naissance
+	column 'Périmètre' = IF(LEFT(dim_joueur[Statut de repérage], 3) = "Non", "Référentiel", "Population étudiée")
+		dataType: string
+		lineageTag: 76d8b714-83d2-5b96-9260-fcf7f64c8ee0
+		summarizeBy: none
+
+	partition dim_joueur = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="dim_joueur"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"joueur_sk", "player_id", "nom", "date_naissance", "pays_naissance", "citoyennete", "poste", "sous_poste", "statut_reperage"}),
+				    Noms = Table.RenameColumns(Colonnes, {{"nom", "Joueur"}, {"date_naissance", "Date de naissance"}, {"pays_naissance", "Pays de naissance"}, {"citoyennete", "Citoyenneté"}, {"poste", "poste_source"}, {"sous_poste", "Sous-poste"}, {"statut_reperage", "Statut de repérage"}})
+				in
+				    Noms
+
+	annotation PBI_ResultType = Table

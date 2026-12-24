@@ -1,0 +1,13 @@
+{
+  "sql_server": "localhost",
+  "sql_port": 1433,
+  "sql_database": "DW_MoroccanTalent",
+  "schema_staging": "stg",
+  "schema_dw": "dbo",
+  "authentication": "windows_integrated",
+  "encrypt": true,
+  "trust_server_certificate": true,
+  "jdbc_driver_id": "mssql-jdbc-12.8.1",
+  "jdbc_folder": "<DOSSIER_DU_PILOTE>",
+  "tables_folder": "<RACINE_DU_PROJET>/data/processed/member3/knime"
+}

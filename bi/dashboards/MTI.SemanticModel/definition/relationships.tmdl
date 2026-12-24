@@ -1,0 +1,28 @@
+relationship 6a43c904-88cb-59e0-9d90-edd16b145b70
+	fromColumn: fact_performance.joueur_sk
+	toColumn: dim_joueur.joueur_sk
+
+relationship dc50c75a-15eb-5106-975a-129ecb2751c4
+	fromColumn: fact_performance.club_sk
+	toColumn: dim_club.club_sk
+
+relationship d5a5934d-8f4f-5c6a-bc77-b0ea907f5d7b
+	fromColumn: fact_performance.competition_sk
+	toColumn: dim_competition.competition_sk
+
+relationship 1e1d2f91-568a-57fe-8aca-2373b43096c2
+	fromColumn: fact_performance.saison_sk
+	toColumn: dim_saison.saison_sk
+
+relationship 7101ce03-4ad9-5af1-8997-2d2395b3fa45
+	fromColumn: fact_performance.date_sk
+	toColumn: dim_date.date_sk
+
+relationship 7d522106-027d-562d-b36d-628e024d62c2
+	fromColumn: fact_valorisation.joueur_sk
+	toColumn: dim_joueur.joueur_sk
+
+relationship 60bf58cf-bb65-53cf-bf94-1171e410ea4e
+	fromColumn: fact_valorisation.date_sk
+	toColumn: dim_date.date_sk
+

@@ -1,0 +1,16 @@
+/// Paramètre : minutes minimales pour classer un ratio par 90 minutes.
+table 'Seuil minutes'
+	lineageTag: 77837ac9-fdfc-5bf4-b33d-c726f258700b
+
+	/// Minutes jouées minimales
+	column Seuil
+		dataType: int64
+		formatString: #,0
+		lineageTag: 698b9879-cde0-5165-b846-ee97b674da4e
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Seuil minutes' = calculated
+		mode: import
+		source = GENERATESERIES(0, 4500, 450)
+

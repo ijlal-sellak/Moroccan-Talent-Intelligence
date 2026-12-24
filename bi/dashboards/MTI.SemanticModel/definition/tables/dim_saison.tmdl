@@ -1,0 +1,48 @@
+/// Saisons sportives. La saison 2025 désigne 2025/26.
+table dim_saison
+	lineageTag: 70355d83-6c5a-53fd-a768-505662a704ad
+
+	/// Clé technique
+	column saison_sk
+		dataType: int64
+		isHidden
+		lineageTag: b9e2d3ae-e2c3-5a0e-96df-ff37400ef187
+		summarizeBy: none
+		sourceColumn: saison_sk
+
+	/// Année de début de saison
+	column saison_annee
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6871ff86-9fc5-56c2-94a1-6997f55ec928
+		summarizeBy: none
+		sourceColumn: saison_annee
+
+	/// Libellé source
+	column saison_libelle_source
+		dataType: string
+		isHidden
+		lineageTag: 94c4d2c7-dc29-5e06-aa41-b67ef6e06bca
+		summarizeBy: none
+		sourceColumn: saison_libelle_source
+
+	/// Saison affichée AAAA/AA
+	column Saison = dim_saison[saison_annee] & "/" & RIGHT(dim_saison[saison_annee] + 1, 2)
+		dataType: string
+		lineageTag: 3eee30a9-22a8-5c04-8178-bb478b2f6c54
+		summarizeBy: none
+		sortByColumn: saison_annee
+
+	partition dim_saison = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Serveur, Base),
+				    Lignes = Source{[Schema="dbo",Item="dim_saison"]}[Data],
+				    Colonnes = Table.SelectColumns(Lignes, {"saison_sk", "saison", "libelle"}),
+				    Noms = Table.RenameColumns(Colonnes, {{"saison", "saison_annee"}, {"libelle", "saison_libelle_source"}})
+				in
+				    Noms
+
+	annotation PBI_ResultType = Table

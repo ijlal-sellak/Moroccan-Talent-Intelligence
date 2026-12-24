@@ -1,0 +1,5 @@
+# Fichiers locaux de Power BI (cache des données, préférences)
+**/.pbi/
+
+# Rapport avec données embarquées : partagé hors de Git
+*.pbix

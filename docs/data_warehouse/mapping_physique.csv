@@ -1,0 +1,51 @@
+﻿csv,source_column,staging_type,nullable,target_table,target_column,rule
+dim_joueur.csv,player_id,INT,no,dbo.dim_joueur,player_id,direct
+dim_joueur.csv,nom,NVARCHAR(150),no,dbo.dim_joueur,nom,direct
+dim_joueur.csv,date_naissance,DATE,yes,dbo.dim_joueur,date_naissance,direct
+dim_joueur.csv,pays_naissance,NVARCHAR(100),yes,dbo.dim_joueur,pays_naissance,direct
+dim_joueur.csv,citoyennete,NVARCHAR(100),yes,dbo.dim_joueur,citoyennete,direct
+dim_joueur.csv,poste,NVARCHAR(80),no,dbo.dim_joueur,poste,direct
+dim_joueur.csv,sous_poste,NVARCHAR(100),yes,dbo.dim_joueur,sous_poste,direct
+dim_joueur.csv,statut_reperage,NVARCHAR(100),no,dbo.dim_joueur,statut_reperage,direct
+dim_club.csv,club_id,INT,no,dbo.dim_club,club_id,direct
+dim_club.csv,nom_club,NVARCHAR(150),no,dbo.dim_club,nom_club,direct
+dim_club.csv,domestic_competition_id,NVARCHAR(30),no,dbo.dim_club,domestic_competition_id,direct
+dim_club.csv,championnat,NVARCHAR(150),yes,dbo.dim_club,championnat,direct
+dim_club.csv,pays,NVARCHAR(100),yes,dbo.dim_club,pays,direct
+dim_club.csv,est_europeen,BIT,yes,dbo.dim_club,est_europeen,direct
+dim_competition.csv,competition_id,NVARCHAR(30),no,dbo.dim_competition,competition_id,direct
+dim_competition.csv,nom_competition,NVARCHAR(150),no,dbo.dim_competition,nom_competition,direct
+dim_competition.csv,type_competition,NVARCHAR(100),no,dbo.dim_competition,type_competition,direct
+dim_competition.csv,pays,NVARCHAR(100),yes,dbo.dim_competition,pays,direct
+dim_competition.csv,confederation,NVARCHAR(30),no,dbo.dim_competition,confederation,direct
+dim_date.csv,date_sk,INT,no,dbo.dim_date,date_sk,direct
+dim_date.csv,date_complete,DATE,no,dbo.dim_date,date_complete,direct
+dim_date.csv,annee,SMALLINT,no,dbo.dim_date,annee,direct
+dim_date.csv,trimestre,TINYINT,no,dbo.dim_date,trimestre,direct
+dim_date.csv,mois,TINYINT,no,dbo.dim_date,mois,direct
+dim_date.csv,nom_mois,NVARCHAR(20),no,dbo.dim_date,nom_mois,direct
+dim_date.csv,jour,TINYINT,no,dbo.dim_date,jour,direct
+dim_saison.csv,saison,SMALLINT,no,dbo.dim_saison,saison,direct
+dim_saison.csv,libelle,NVARCHAR(20),no,dbo.dim_saison,libelle,direct
+fact_performance.csv,appearance_id,NVARCHAR(50),no,dbo.fact_performance,appearance_id,direct
+fact_performance.csv,player_id,INT,no,dbo.fact_performance,joueur_sk,lookup dbo.dim_joueur on player_id
+fact_performance.csv,game_id,INT,no,dbo.fact_performance,game_id,direct
+fact_performance.csv,club_id,INT,no,dbo.fact_performance,club_sk,lookup dbo.dim_club on club_id
+fact_performance.csv,competition_id,NVARCHAR(30),no,dbo.fact_performance,competition_sk,lookup dbo.dim_competition on competition_id
+fact_performance.csv,date_sk,INT,no,dbo.fact_performance,date_sk,lookup dbo.dim_date on date_sk
+fact_performance.csv,saison,SMALLINT,no,dbo.fact_performance,saison_sk,lookup dbo.dim_saison on saison
+fact_performance.csv,minutes_jouees,SMALLINT,no,dbo.fact_performance,minutes_jouees,direct
+fact_performance.csv,buts,SMALLINT,no,dbo.fact_performance,buts,direct
+fact_performance.csv,passes_decisives,SMALLINT,no,dbo.fact_performance,passes_decisives,direct
+fact_performance.csv,cartons_jaunes,SMALLINT,no,dbo.fact_performance,cartons_jaunes,direct
+fact_performance.csv,cartons_rouges,SMALLINT,no,dbo.fact_performance,cartons_rouges,direct
+fact_performance.csv,statut_reperage,NVARCHAR(100),no,dbo.dim_joueur,statut_reperage,check consistency; do not duplicate in fact
+fact_valorisation.csv,player_id,INT,no,dbo.fact_valorisation,joueur_sk,lookup dbo.dim_joueur on player_id
+fact_valorisation.csv,date_sk,INT,no,dbo.fact_valorisation,date_sk,lookup dbo.dim_date on date_sk
+fact_valorisation.csv,valeur_marchande_eur,"DECIMAL(18,2)",no,dbo.fact_valorisation,valeur_marchande_eur,direct
+,,,no,dbo.dim_joueur,joueur_sk,IDENTITY generated
+,,,no,dbo.dim_club,club_sk,IDENTITY generated
+,,,no,dbo.dim_competition,competition_sk,IDENTITY generated
+,,,no,dbo.dim_saison,saison_sk,IDENTITY generated
+,,,no,dbo.fact_performance,performance_sk,IDENTITY generated
+,,,no,dbo.fact_valorisation,valorisation_sk,IDENTITY generated

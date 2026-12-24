@@ -1,0 +1,21 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_joueur
+ref table dim_club
+ref table dim_competition
+ref table dim_saison
+ref table dim_date
+ref table fact_performance
+ref table fact_valorisation
+ref table _Mesures
+ref table 'Seuil minutes'
+ref table 'Tranches de valeur'
