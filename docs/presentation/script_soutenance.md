@@ -1,90 +1,111 @@
 # Script de soutenance
 
-Durée visée : 13 minutes, dont 3 min 30 de démonstration. Diapositives : [`Presentation_MTI.pptx`](Presentation_MTI.pptx). Le texte de chaque diapositive figure aussi dans les notes de l’orateur.
+Durée visée : 14 minutes environ, dont 3 minutes de démonstration, pour un passage de 15 minutes. Diapositives : [`Presentation_MTI.pptx`](Presentation_MTI.pptx). Le texte de chaque diapositive figure aussi dans les notes de l’orateur.
 
 La répartition de la parole reste à décider par l’équipe.
 
+## Plan
+
+| Partie | Diapositives | Durée |
+|---|---|---:|
+| Introduction | 1 à 3 | 1:10 |
+| Sources | 4 | 0:45 |
+| Benchmark et outils | 5 à 6 | 1:35 |
+| ETL et transformation | 7 à 9 | 2:30 |
+| Data warehouse | 10 à 11 | 1:20 |
+| Dashboard | 12 à 13 | 3:40 |
+| Reporting | 14 à 17 | 2:30 |
+| Conclusion | 18 | 0:20 |
+
 ## Texte
 
-**1. Moroccan Talent Intelligence** (0:00 à 0:20)
+**1. Moroccan Talent Intelligence** (0:00 à 0:15)
 
 Bonjour. Nous présentons Moroccan Talent Intelligence, un projet décisionnel sur les joueurs liés au Maroc qui évoluent en Europe.
 
-**2. Des talents dispersés, une vision à construire** (0:20 à 1:05)
+**2. Des talents dispersés, une vision à construire** (0:15 à 0:50)
 
-Les joueurs liés au Maroc évoluent dans de nombreux championnats. Leurs données existent, mais elles sont réparties entre des fichiers de joueurs, de matchs et d’estimations. Notre question est simple : comment en tirer une vision fiable ? Nous voulons identifier ces joueurs, mesurer leur performance et suivre leur valeur.
+Les joueurs liés au Maroc évoluent dans de nombreux championnats, et leurs données sont dispersées dans plusieurs fichiers. Notre question : comment en tirer une vision fiable ? Nous voulons identifier ces joueurs, mesurer leur performance et suivre leur valeur.
 
-**3. Six fichiers publics, 2,7 millions de lignes** (1:05 à 1:35)
+**3. Des fichiers bruts aux résultats, en six étapes** (0:50 à 1:10)
 
-La source est un jeu de données public issu de Transfermarkt. Le fichier des apparitions représente à lui seul 1,9 million de lignes. Les données s’arrêtent en juillet 2026 : ce n’est pas un suivi en direct.
+Nous suivons le trajet de la donnée : les sources, le choix des outils, l’ETL, l’entrepôt, le tableau de bord, puis les résultats.
 
-**4. Une chaîne, trois outils, trois rôles** (1:35 à 2:20)
+**4. Six fichiers publics, 2,7 millions de lignes** (1:10 à 1:55)
 
-KNIME nettoie et prépare. SQL Server attribue les clés et garantit l’intégrité. Power BI calcule et présente. Entre KNIME et les tables finales, une zone de staging empêche un mauvais chargement d’atteindre l’entrepôt.
+La source est un jeu de données public issu de Transfermarkt, publié sur Kaggle. Il contient six fichiers CSV. Le plus gros, celui des apparitions, compte 1,9 million de lignes : une ligne par joueur et par match. Les données s’arrêtent en juillet 2026 : ce n’est pas un suivi en direct.
 
-**5. Deux faits partagent les dimensions** (2:20 à 3:10)
+**5. Benchmark : KNIME et Power BI retenus** (1:55 à 2:50)
 
-Jouer un match et recevoir une estimation sont deux événements différents. Les mettre dans une seule table répéterait la valeur à chaque match. Nous avons donc deux tables de faits, qui partagent le joueur et la date. La valorisation n’a pas de club, car la source ne le garantit pas à cette date.
+Nous avons comparé deux outils ETL et deux outils de BI. Pour l’ETL, nous avons retenu KNIME : il est gratuit, ses workflows se lisent facilement et les rejets restent visibles. Pour l’analyse, Power BI gère bien un modèle à plusieurs faits. Cette comparaison est qualitative. Pentaho n’a pas été exécuté, donc nous ne parlons pas de vitesse.
 
-**6. Sept workflows, du CSV à SQL Server** (3:10 à 3:55)
+**6. Une chaîne, trois outils, trois rôles** (2:50 à 3:30)
 
-Le premier workflow lit les fichiers, le deuxième contrôle la qualité, les trois suivants construisent les tables et le sixième vérifie. Le septième, visible ici, charge SQL Server. Nous l’avons lancé trois fois : aucune ligne en double.
+KNIME nettoie et prépare. SQL Server attribue les clés et garantit l’intégrité. Power BI calcule et présente. Python nous a servi au profilage et aux contrôles, et GitHub au travail en équipe.
 
-**7. Moins de 1 % de rejets, tous expliqués** (3:55 à 4:35)
+**7. Sept workflows, du CSV à SQL Server** (3:30 à 4:15)
+
+Le premier workflow lit les fichiers. Le deuxième contrôle la qualité : c’est le plus long, environ cinq minutes. Les trois suivants construisent les tables, le sixième vérifie, et le septième charge SQL Server. Nous l’avons relancé trois fois : aucune ligne en double.
+
+**8. Transformation : de la ligne brute à l’analyse** (4:15 à 5:20)
+
+Prenons une vraie ligne : Achraf Hakimi, le 25 octobre 2025. Au départ, ce ne sont que des codes. La date est convertie et contrôlée. Le code du joueur mène à son profil, donc à son lien avec le Maroc. Le code du club mène au Paris Saint-Germain, en France. Nous appliquons ce traitement à 1,9 million d’apparitions. À la fin, 22 263 concernent nos joueurs en Europe.
+
+**9. Moins de 1 % de rejets, tous expliqués** (5:20 à 6:00)
 
 Sur 2,7 millions de lignes, 26 103 sont rejetées. Leur match, leur club, leur joueur ou leur compétition n’existe pas dans la source. Nous les conservons avec leur motif. Une valeur manquante reste vide : elle ne devient jamais zéro.
 
-**8. Un entrepôt vérifié de bout en bout** (4:35 à 5:15)
+**10. Deux faits partagent les dimensions** (6:00 à 6:45)
+
+Jouer un match et recevoir une estimation sont deux événements différents. Une seule table répéterait la valeur à chaque match. Nous avons donc deux tables de faits, qui partagent le joueur et la date. C’est un schéma en constellation.
+
+**11. Un entrepôt vérifié de bout en bout** (6:45 à 7:20)
 
 46 tests contrôlent les volumes, les clés, les totaux et les règles métier. Tous réussissent. La base existante a été migrée après sauvegarde, sans perdre une ligne.
 
-**9. KNIME choisi pour son adéquation au projet** (5:15 à 5:50)
+**12. Quinze KPI, une règle : une valeur par joueur** (7:20 à 8:00)
 
-Nous avons comparé les outils sur leurs fonctions et mesuré KNIME. Pentaho n’a pas été exécuté. Nous ne disons donc pas que KNIME est plus rapide. Nous l’avons choisi parce qu’il est gratuit, lisible et bien connecté à SQL Server.
+Dix indicateurs portent sur la performance et cinq sur la valeur. Pour la valeur, nous prenons la dernière estimation des douze derniers mois, une seule par joueur. Nous avons comparé Power BI et SQL sur 165 résultats : tous sont identiques.
 
-**10. Quinze KPI, une règle : une valeur par joueur** (5:50 à 6:35)
+**13. Quatre pages pour quatre questions** (8:00 à 11:00)
 
-Dix indicateurs portent sur la performance et cinq sur la valeur. Additionner toutes les estimations compterait un joueur plusieurs fois. Nous prenons donc sa dernière estimation des douze derniers mois. Nous avons comparé Power BI et SQL sur 165 résultats : tous sont identiques.
+Démonstration en direct : suivre le scénario du script.
 
-**11. Quatre pages pour quatre questions** (6:35 à 10:05)
+**14. Un vivier deux fois plus large, moins de minutes chacun** (11:00 à 11:45)
 
-Démonstration en direct : voir le scénario.
+Passons aux résultats. Le nombre de joueurs actifs passe de 53 à 113. En moyenne, chacun joue moins : 1 165 minutes contre 1 570. Le vivier s’élargit, mais une meilleure couverture récente de la source peut aussi jouer.
 
-**12. Un vivier deux fois plus large, moins de minutes chacun** (10:05 à 10:45)
+**15. Sept joueurs portent un tiers de la valeur** (11:45 à 12:25)
 
-Le nombre de joueurs actifs passe de 53 à 113. En moyenne, chacun joue moins : 1 165 minutes contre 1 570. Le vivier s’élargit, mais une meilleure couverture récente de la source peut aussi jouer.
+187 joueurs totalisent 918 millions d’euros. Sept d’entre eux en représentent un tiers. La médiane est d’un million : la moyenne seule donnerait une image trompeuse.
 
-**13. Sept joueurs portent un tiers de la valeur** (10:45 à 11:25)
-
-187 joueurs totalisent 918 millions d’euros. Sept d’entre eux en représentent un tiers. La médiane est d’un million. La moyenne seule donnerait donc une image trompeuse.
-
-**14. Sept jeunes profils à observer** (11:25 à 12:00)
+**16. Sept jeunes profils à observer** (12:25 à 12:55)
 
 Ces joueurs ont moins de 23 ans, au moins 900 minutes en 2025/26 et une valeur d’au moins 10 millions. C’est une liste d’observation, pas une recommandation de recrutement.
 
-**15. Ce que le projet ne dit pas encore** (12:00 à 12:35)
+**17. Ce que le projet ne dit pas encore** (12:55 à 13:30)
 
 Le lien avec le Maroc ne prouve pas l’éligibilité FIFA. Les clubs turcs et russes sont comptés en Europe, un choix à confirmer. Pentaho reste à mesurer, et la chaîne à tester sur un deuxième ordinateur.
 
-**16. Des données dispersées à une décision éclairée** (12:35 à 13:00)
+**18. Des données dispersées à une décision éclairée** (13:30 à 13:50)
 
 Nous livrons une chaîne complète, reproductible et vérifiée. Elle aide à poser de meilleures questions ; la décision reste humaine. Merci. Nous répondons volontiers à vos questions.
 
-## Démonstration (3 min 30)
+## Démonstration (3 min)
 
 Préparer : ouvrir `MTI.pbix`, page Overview, filtres réinitialisés. Dans Power BI Desktop, les boutons demandent `Ctrl` + clic.
 
 | Temps | Action | À dire | Résultat attendu |
 |---|---|---|---|
 | 0:00 | Montrer les cartes d’Overview | « 278 joueurs sont apparus en club européen. » | 278 ; 22 263 ; 918,4 M€ |
-| 0:30 | Cliquer sur la barre Milieu | « Les graphiques se filtrent entre eux. » | 102 joueurs, 900 buts |
-| 0:55 | Réinitialiser, puis ouvrir Player Performance | « Le classement par 90 minutes exige 450 minutes de jeu. » | El Kaabi et Igamane, 0,70 |
-| 1:30 | Ouvrir Market Intelligence | « Une seule valeur par joueur, jamais la somme de l’historique. » | +20,0 % en 12 mois |
-| 2:05 | Clic droit sur Achraf Hakimi, Extraire, Profil du joueur | « On passe du groupe à l’individu. » | 323 apparitions, 80 M€ |
-| 2:45 | Ouvrir Player Profile et choisir Abderrazak Hamdallah | « Sans apparition en Europe, un tiret s’affiche, pas un zéro. » | Message et cartes vides |
-| 3:15 | Réinitialiser et revenir à Overview | « Chaque chiffre a été comparé à SQL Server. » | Valeurs de départ |
+| 0:25 | Cliquer sur la barre Milieu | « Les graphiques se filtrent entre eux. » | 102 joueurs, 900 buts |
+| 0:45 | Réinitialiser, puis ouvrir Player Performance | « Le classement par 90 minutes exige 450 minutes de jeu. » | El Kaabi et Igamane, 0,70 |
+| 1:15 | Ouvrir Market Intelligence | « Une seule valeur par joueur, jamais la somme de l’historique. » | +20,0 % en 12 mois |
+| 1:45 | Clic droit sur Achraf Hakimi, Extraire, Profil du joueur | « On passe du groupe à l’individu. » | 323 apparitions, 80 M€ |
+| 2:20 | Ouvrir Player Profile et choisir Abderrazak Hamdallah | « Sans apparition en Europe, un tiret s’affiche, pas un zéro. » | Message et cartes vides |
+| 2:45 | Réinitialiser et revenir à Overview | « Chaque chiffre a été comparé à SQL Server. » | Valeurs de départ |
 
-En cas de problème, utiliser les diapositives 17 à 20 ou `bi/screenshots/MTI_rapport.pdf`.
+En cas de problème, utiliser les diapositives 19 à 22 ou `bi/screenshots/MTI_rapport.pdf`.
 
 ## Chiffres clés
 
