@@ -301,6 +301,11 @@ Raw data, credentials and backups must not be committed.
 - [KPI comparison](bi/validation/Recette_KPI.md)
 - [Actual vs. expected report, May 2026 (PDF, French)](docs/reports/Reporting_MTI_2025_26.pdf),
   from [this SQL query](sql/reporting/11_Reporting_Reel_Prevu.sql)
+- [Constellation diagram in SSMS](docs/data_warehouse/screenshots/02_constellation_ssms_v2.png)
+  and [demo queries](sql/reporting/12_Demo_Soutenance.sql)
+
+Defence material (in French): [slides](docs/presentation/Presentation_MTI.pptx)
+and [one guide per member](docs/presentation/guides_membres)
 
 ---
 
