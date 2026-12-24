@@ -54,4 +54,5 @@ Les rejets sont conservés avec leur motif dans les tables `rejects_*`. Aucun n�
 
 - **Repérage du Maroc.** Un joueur sans citoyenneté ni pays de naissance renseignés ne peut pas être repéré. Les 387 profils sont donc un minimum.
 - **Turquie et Russie.** Leurs clubs sont comptés comme européens, car leur confédération est `europa` : 2 113 et 354 apparitions. La règle métier 9 les exclurait et laisserait 19 796 apparitions au lieu de 22 263. L’équipe doit confirmer l’une des deux définitions.
+- **Cartons rouges en 2025/26.** La source entière n’en contient que 7 pour cette saison, contre environ 500 les saisons précédentes. Pour nos joueurs, le total est 0 : il faut le lire comme « non disponible ». Le total de 97 cartons rouges du tableau de bord ne couvre donc pas correctement cette saison.
 - **Clubs absents.** Dans les matchs acceptés, 12 523 clubs à domicile et 10 935 clubs à l’extérieur ne figurent pas dans `clubs`. Cela n’affecte pas les faits, qui utilisent le club du joueur.

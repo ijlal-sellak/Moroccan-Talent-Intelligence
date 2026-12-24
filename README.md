@@ -299,6 +299,8 @@ Raw data, credentials and backups must not be committed.
 - [Data quality report](docs/reports/rapport_qualite_donnees.md)
 - [SQL validation report](docs/validation/rapport_validation_sql.md)
 - [KPI comparison](bi/validation/Recette_KPI.md)
+- [Actual vs. expected report, May 2026 (PDF, French)](docs/reports/Reporting_MTI_2025_26.pdf),
+  from [this SQL query](sql/reporting/11_Reporting_Reel_Prevu.sql)
 
 ---
 

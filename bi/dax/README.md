@@ -129,7 +129,7 @@ SUM(fact_performance[cartons_jaunes])
 
 ### KPI 8 — Cartons rouges
 
-Total des cartons rouges.
+Total des cartons rouges. Donnée presque absente de la source en 2025/26 : ne pas interpréter le 0 de cette saison.
 
 ```dax
 Cartons rouges =
