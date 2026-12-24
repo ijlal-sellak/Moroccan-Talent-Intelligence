@@ -265,7 +265,7 @@ bi/screenshots/       real page captures and PDF
 bi/validation/        SQL vs Power BI comparison
 data/                 local data, not versioned
 docs/                 architecture, dictionary, guides, reports, slides
-etl/knime/workflows/  seven KNIME workflows
+etl/knime/workflows/  eight KNIME workflows
 notebooks/            profiling and data quality
 sql/                  V1 scripts (01 to 07)
 sql/dimensions, facts, loading, migration, reporting, validation
@@ -299,7 +299,9 @@ Raw data, credentials and backups must not be committed.
 - [Data quality report](docs/reports/rapport_qualite_donnees.md)
 - [SQL validation report](docs/validation/rapport_validation_sql.md)
 - [KPI comparison](bi/validation/Recette_KPI.md)
-- [Actual vs. expected report, May 2026 (PDF, French)](docs/reports/Reporting_MTI_2025_26.pdf),
+- [Actual vs. expected report produced by KNIME, May 2026 (PDF, French)](docs/reports/Reporting_MTI_KNIME.pdf),
+  from [workflow 08](etl/knime/workflows/08_Reporting/README.md)
+- [First version of the same report, made outside KNIME (PDF, French)](docs/reports/Reporting_MTI_2025_26.pdf),
   from [this SQL query](sql/reporting/11_Reporting_Reel_Prevu.sql)
 - [Constellation diagram in SSMS](docs/data_warehouse/screenshots/02_constellation_ssms_v2.png)
   and [demo queries](sql/reporting/12_Demo_Soutenance.sql)
