@@ -1,6 +1,6 @@
-# Les sept workflows KNIME
+# Les huit workflows KNIME
 
-Les workflows 01 à 06 ont été exécutés le 22 décembre 2026 et le workflow 07 le 23 décembre, dans KNIME Analytics Platform 5.12.0, sur les six CSV réels. Les fichiers `.knwf` sont exportés réinitialisés, donc sans données. La réimportation de 01 à 06 n'a pas été testée. Le chargement SQL Server est dans le workflow 07.
+Les workflows 01 à 06 ont été exécutés le 22 décembre 2026 le workflow 07 le 23 décembre et le workflow 08 le 24 décembre, dans KNIME Analytics Platform 5.12.0, sur les six CSV réels. Les fichiers `.knwf` sont exportés réinitialisés, donc sans données. La réimportation de 01 à 06 n'a pas été testée. Le chargement SQL Server est dans le workflow 07.
 
 | Workflow | Nœuds | Résultat principal | Détails |
 |---|---:|---|---|
@@ -11,6 +11,7 @@ Les workflows 01 à 06 ont été exécutés le 22 décembre 2026 et le workflow 
 | [`05_FactValorisation.knwf`](05_FactValorisation.knwf) | 10 | `fact_valorisation`, 5 720 lignes | [guide](05_FactValorisation/README.md) |
 | [`06_Validation.knwf`](06_Validation.knwf) | 100 | contrôles sans anomalie, deux tables KPI | [guide](06_Validation/README.md) |
 | [`07_Load_SQL_Server.knwf`](07_Load_SQL_Server.knwf) | 20 | sept tables chargées dans SQL Server | [guide](07_Load_SQL_Server/README.md) |
+| [`08_Reporting.knwf`](08_Reporting.knwf) | 33 | reporting réel et prévu, PDF de deux pages | [guide](08_Reporting/README.md) |
 
 ## Exécuter les workflows
 
@@ -20,6 +21,7 @@ Les workflows 01 à 06 ont été exécutés le 22 décembre 2026 et le workflow 
 4. Créer le dossier `data/processed/member3/knime/` s'il n'existe pas.
 5. Exécuter les workflows de 01 à 06, dans l'ordre. Chacun lit les tables écrites par les précédents.
 6. Préparer SQL Server, puis exécuter le workflow 07 : voir son [guide](07_Load_SQL_Server/README.md).
+7. Exécuter le workflow 08 pour créer le reporting en PDF : voir son [guide](08_Reporting/README.md).
 
 Les fichiers `.table` ne sont pas dans Git.
 
